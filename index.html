@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEO 검색식 비교</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6f5; --card:#fff; --ink:#13221e; --muted:#566a64; --line:#d9e3df; --soft:#eaf3ef;
+  --accent:#0b6b52; --accent-2:#7cc3a8; --accent-ink:#fff; --warn:#a85a00; --err:#b3261e;
+  --young:#2b6cd4;--old:#d0502a;--venn1:#257de0; --venn2:#f47230; --venn3:#00b894; --heat:11,107,82;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){color-scheme:dark;--young:#338ced;--old:#e76624;--venn1:#338ced;--venn2:#e76624;--venn3:#00a888;--bg:#0f1513;--card:#17201d;--ink:#e3ece8;--muted:#9bb0a9;--line:#2a3833;--soft:#1d2b26;--accent:#4cc39c;--accent-2:#2f7d64;--accent-ink:#06140f;--warn:#f0a447;--err:#ff8a80;--heat:76,195,156}
+}
+:root[data-theme=dark]{color-scheme:dark;--young:#338ced;--old:#e76624;--venn1:#338ced;--venn2:#e76624;--venn3:#00a888;--bg:#0f1513;--card:#17201d;--ink:#e3ece8;--muted:#9bb0a9;--line:#2a3833;--soft:#1d2b26;--accent:#4cc39c;--accent-2:#2f7d64;--accent-ink:#06140f;--warn:#f0a447;--err:#ff8a80;--heat:76,195,156}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent)}
+.frame{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .frame{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px}
+.top a{font-size:14px;font-weight:700;text-decoration:none}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:34px 0 20px;flex-wrap:wrap}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.15}
+.intro p{color:var(--muted);margin-top:8px}
+h2{font-size:21px;letter-spacing:-.03em}
+h3{font-size:16px;letter-spacing:-.02em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.btn{min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 14px;background:var(--card);font-size:14px;font-weight:700;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);padding:0 24px}
+select,input[type=search],input[type=number],input[type=password]{min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--card);font-size:14px}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+.search{padding:20px}
+.search label.big{font-weight:800}
+.search .help{color:var(--muted);font-size:14px;margin-top:4px}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px}
+textarea{display:block;width:100%;margin-top:12px;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:13px/1.6 Consolas,"D2Coding",monospace;resize:vertical}
+.foot{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:12px}
+.foot .grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:13px}
+details.adv[open]{width:100%}
+details.adv .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.status{margin-top:14px;padding:11px 13px;background:var(--soft);border-radius:9px;font-size:14px}
+.status.error{background:color-mix(in srgb,var(--err) 12%,var(--card));color:var(--err)}
+.bar.busy i{display:block;width:30%;height:100%;background:var(--accent);border-radius:6px;animation:busy 1.3s ease-in-out infinite}
+@keyframes busy{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){.bar.busy i{animation:none;width:100%;opacity:.5}}
+tr.main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.track i+i{margin-left:2px}
+.vleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:-2px 0 6px}
+.vleg span{display:inline-flex;align-items:center;gap:5px}
+.vleg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.empty{margin-top:24px;border:1px dashed var(--line);border-radius:14px;padding:34px 16px;text-align:center}
+.empty b{display:block;margin-bottom:4px}
+.empty span{color:var(--muted);font-size:14px}
+#results{margin-top:30px}
+.headrow{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.headrow .acts{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.stat{padding:14px 16px}
+.stat span{font-size:14px;font-weight:700}
+.stat strong{display:block;font-size:30px;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums;margin:2px 0}
+.stat small{color:var(--muted);font-size:13px}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;margin-top:12px}
+.chart{padding:16px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.brow{display:grid;grid-template-columns:var(--lw,8em) minmax(40px,1fr) 52px;align-items:center;gap:10px;width:100%;padding:6px 4px;border:0;background:none;text-align:left;border-radius:6px;font-size:14px}
+.brow:hover,.brow.on,.urow:hover,.urow.on{background:var(--soft)}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+.brow>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{display:flex;height:12px;background:var(--soft);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%}
+.f1{background:var(--accent)} .f2{background:var(--accent-2)}
+.scrollbox{max-height:390px;overflow:auto}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.upset{width:100%;border-collapse:collapse}
+.upset th{font-size:12px;color:var(--muted);font-weight:700;text-align:center;padding:2px 0 6px;cursor:help}
+.urow{cursor:pointer}
+.urow td{padding:4px 2px}
+.dot{display:block;width:10px;height:10px;border-radius:50%;background:var(--line);margin:auto}
+.dot.on{background:var(--accent)}
+.utrack{height:10px;background:var(--accent);border-radius:2px}
+.upset td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}
+.key{font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:8px}
+.key span{white-space:nowrap;margin-right:10px}
+.venn{display:block;width:100%;max-width:380px;margin:auto}
+.venn .reg{cursor:pointer}
+.venn .reg rect{fill:var(--card);stroke:var(--line)}
+.venn .reg:hover rect,.venn .reg.on rect{stroke:var(--accent);stroke-width:2}
+.venn text{fill:var(--ink);font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.matrix{border-collapse:collapse}
+.matrix th{font-size:12.5px;padding:3px 6px;white-space:nowrap;text-align:left}
+.matrix th.c{text-align:center;cursor:help}
+.matrix td{border:1px solid var(--line);text-align:center;min-width:46px;padding:5px 4px;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.matrix td:hover{outline:2px solid var(--accent)}
+.library{margin-top:12px}
+.library .lhead{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:16px 16px 10px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px}
+.filters input[type=search]{flex:1 1 240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px;align-items:center}
+.chips .lbl{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:13px;background:var(--card)}
+.chip.inc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.exc{background:color-mix(in srgb,var(--err) 14%,var(--card));border-color:var(--err);color:var(--err);text-decoration:line-through}
+.filterline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 16px 12px;font-size:14px}
+.filterline b{font-size:15px}
+.tscroll{overflow-x:auto}
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list th{background:var(--soft);color:var(--muted);font-size:13px;text-align:left;padding:9px 12px;white-space:nowrap}
+table.list td{border-top:1px solid var(--line);padding:10px 12px;vertical-align:top}
+table.list td.t{min-width:240px;width:42%}
+table.list td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.list tr.main{cursor:pointer}
+table.list tr.main:hover{background:var(--soft)}
+table.list tr.det td{background:var(--bg);border-top:0;font-size:14px}
+table.list a.acc{font-weight:800;white-space:nowrap;text-decoration:none}
+.av{display:inline-block;margin-left:4px}
+.av b{display:inline-block;padding:0 7px;border-radius:5px;font-size:12px;font-weight:700;white-space:nowrap;vertical-align:1px}
+.av b.ok{background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent)}
+.av b.try{background:color-mix(in srgb,var(--warn) 16%,var(--card));color:var(--warn)}
+.av b.no{background:var(--soft);color:var(--muted)}
+.av b.wait{background:var(--soft);color:var(--muted);font-weight:400}
+.tag{display:inline-block;margin:0 4px 4px 0;padding:1px 7px;border-radius:5px;background:var(--soft);font-size:12.5px;white-space:nowrap}
+.pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.warn{color:var(--warn)} .ok{color:var(--accent)}
+.qtable{width:100%;border-collapse:collapse;font-size:14px}
+.qtable th{font-size:13px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.qtable td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.qtable td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtable code.tr{display:block;margin-top:4px;font-size:12px;white-space:pre-wrap;word-break:break-all;background:none;padding:0;color:var(--muted)}
+.foot-note{margin:22px 0 40px;font-size:13px;color:var(--muted);line-height:1.7}
+.ov{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#000 45%,transparent);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 12px}
+.ovp{background:var(--bg);border:1px solid var(--line);border-radius:16px;width:min(1180px,100%);box-shadow:0 20px 60px #0004}
+.ovh{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0}
+.ovh h2{font-size:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:860px),(max-height:700px){.ovh{padding:10px 14px}.ovh h2{font-size:16px;-webkit-line-clamp:1}.ovh p{font-size:12.5px}}
+.ovh p{color:var(--muted);font-size:14px;margin-top:2px}
+.ovb{padding:16px 20px 24px;display:grid;gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h3{margin-bottom:8px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.steps span{padding:3px 10px;border-radius:12px;background:var(--soft);color:var(--muted)}
+.steps span.on{background:var(--accent);color:var(--accent-ink)}
+.conf{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;font-weight:800}
+.conf.high{background:color-mix(in srgb,var(--accent) 18%,var(--card));color:var(--accent)}
+.conf.mid{background:color-mix(in srgb,var(--warn) 18%,var(--card));color:var(--warn)}
+.conf.none{background:color-mix(in srgb,var(--err) 15%,var(--card));color:var(--err)}
+.alert{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--card));padding:9px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.alert.err{border-color:var(--err);background:color-mix(in srgb,var(--err) 9%,var(--card))}
+.alert.ok{border-color:var(--accent);background:var(--soft)}
+.gtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.gtable th{text-align:left;font-size:12.5px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card);position:sticky;top:0}
+.gtable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.gtable select{min-height:32px;padding:0 6px}
+.gscroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+tr.g-young td:first-child{box-shadow:inset 4px 0 var(--young)}
+tr.g-old td:first-child{box-shadow:inset 4px 0 var(--old)}
+tr.g-excl{opacity:.55}
+.gy{color:var(--young);font-weight:800} .go{color:var(--old);font-weight:800}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.cnt b{font-size:20px}
+.vmap{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.vmap label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:4px 8px;font-size:13px}
+.vmap select{min-height:30px}
+.kept{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.kept button{border:1px solid var(--line);border-radius:12px;padding:2px 9px;font-size:12.5px;background:var(--card)}
+.kept button.off{text-decoration:line-through;color:var(--err);border-color:var(--err)}
+.plots{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.cv{position:relative;width:100%;height:420px}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12.5px;white-space:nowrap;box-shadow:0 4px 14px #0002}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;margin-bottom:8px}
+.ctrl input[type=number]{width:76px;min-height:32px}
+.ctrl input[type=search]{min-height:32px}
+.strip{width:100%;height:300px;display:block}
+.boxes{width:100%;height:220px;display:block}
+.toptbl{width:100%;border-collapse:collapse;font-size:13px}
+.toptbl td,.toptbl th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+.toptbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.toptbl tr{cursor:pointer}
+.toptbl tr:hover{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.method{font-size:13px;color:var(--muted);line-height:1.7}
+@media (max-width:860px){.plots,.two{grid-template-columns:1fr}.cv{height:340px}}
+
+@media (max-width:860px){.charts{grid-template-columns:1fr}}
+@media (max-width:600px){.frame{width:calc(100% - 32px)}.search{padding:14px}.stat strong{font-size:24px}table.list{font-size:13px}table.list td,table.list th{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="frame">
+  <div class="brand"><span class="mark">GEO</span>검색식 비교</div>
+  <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank" rel="noopener">NCBI GEO ↗</a>
+</div></header>
+
+<main class="frame">
+  <section class="intro">
+    <div>
+      <h1>GEO 연구 검색 비교</h1>
+      <p>여러 검색식을 GEO에 그대로 보내 반환된 연구를 빠짐없이 모으고, 검색식마다 무엇이 잡혔고 어디서 겹치는지 보여줍니다.</p>
+    </div>
+    <button class="btn" id="btnExample" type="button">FOXO6 검색식 예시 넣기</button>
+  </section>
+
+  <section class="card search">
+    <label class="big" for="queries">GEO 검색식</label>
+    <p class="help">한 줄에 하나씩, 이름을 붙이려면 <code>이름 | 검색식</code>으로 적으세요. <code>#</code>으로 시작하는 줄은 건너뜁니다.</p>
+    <textarea id="queries" spellcheck="false" placeholder='사람 골격근 | "Homo sapiens"[Organism] AND (aging OR ageing) AND "skeletal muscle"'></textarea>
+    <div class="foot">
+      <span class="muted small" id="lineCount">검색식 0개</span>
+      <label class="small"><input type="checkbox" id="optGse" checked> 연구 단위(GSE 시리즈)만</label>
+      <details class="adv"><summary>고급 설정</summary>
+        <div class="row small"><label>NCBI API 키(선택) <input type="password" id="apiKey" size="26" placeholder="있으면 약 3배 빠름"></label>
+          <button class="btn" id="btnLoad" type="button">저장한 결과 열기</button><input type="file" id="fileLoad" accept=".json" hidden></div>
+      </details>
+      <span class="grow"></span>
+      <button class="btn" id="btnStop" type="button" hidden>중지</button>
+      <button class="btn primary" id="btnRun" type="button">GEO 검색</button>
+    </div>
+    <div class="status" id="status" role="status" hidden><span id="statusText"></span><div class="bar"><i id="barFill"></i></div></div>
+  </section>
+
+  <section class="empty" id="empty">
+    <b>검색 결과가 여기에 표시됩니다.</b>
+    <span>GEO가 반환한 GSE 연구의 메타데이터(제목·요약·종·표본 수·논문)를 모읍니다. 실제 비교군과 표본 적합성은 연구별로 따로 확인해야 합니다.</span>
+  </section>
+
+  <div id="results" hidden>
+    <div class="headrow">
+      <div><h2>수집 결과</h2><p class="muted small" id="resMeta"></p></div>
+      <div class="acts"><button class="btn" id="btnSave" type="button">결과 저장(JSON)</button></div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><span>GEO 반환 건수</span><strong id="sReported">0</strong><small>검색식별 건수의 합</small></div>
+      <div class="card stat"><span>수집 완료</span><strong id="sCollected">0</strong><small id="sCollectedNote"></small></div>
+      <div class="card stat"><span>고유 연구(GSE)</span><strong id="sUnique">0</strong><small>검색식 사이 중복 제거</small></div>
+      <div class="card stat"><span>2개 이상 검색식 공통</span><strong id="sShared">0</strong><small id="sSharedNote"></small></div>
+    </div>
+
+    <div class="charts">
+      <section class="card chart">
+        <div class="chart-head"><h3>검색식별 연구 수</h3>
+          <div class="seg" id="barMode"><button data-v="query" class="on">검색식별</button><button data-v="org">종별</button></div></div>
+        <div class="legend" id="barLegend"><span><i class="f1"></i>이 검색식에서만</span><span><i class="f2"></i>다른 검색식과 겹침</span></div>
+        <div class="scrollbox" id="bars"></div>
+        <p class="note">막대를 누르면 아래 목록이 그 검색식 결과로 바뀝니다.</p>
+      </section>
+      <section class="card chart">
+        <div class="chart-head"><h3>검색식 간 교집합</h3>
+          <div class="seg" id="xMode"><button data-v="combo" class="on">조합</button><button data-v="matrix">행렬</button></div></div>
+        <div class="scrollbox" id="xBox"></div>
+        <p class="note" id="xNote"></p>
+      </section>
+    </div>
+
+    <section class="card library" id="library">
+      <div class="lhead">
+        <div><h2>GSE 연구 목록</h2><p class="muted small">행을 누르면 요약과 논문·플랫폼 링크가 펼쳐집니다.</p></div>
+        <button class="btn" id="btnCsv" type="button">현재 목록 CSV</button>
+      </div>
+      <div class="filters">
+        <input type="search" id="fText" placeholder="GSE 번호, 제목, 요약에서 찾기">
+        <select id="fOrg"></select>
+        <select id="fType"></select>
+        <input type="number" id="fMinN" min="0" placeholder="표본 수 ≥" style="width:110px" aria-label="표본 수 최소값">
+        <select id="fAvail" aria-label="플롯 가능 여부"><option value="">플롯 가능 여부: 전체</option><option value="expr">발현 자료만 (메틸화·ChIP 등 제외)</option><option value="hideNo">플롯 불가 숨기기</option><option value="ok">플롯 가능으로 확인된 것만</option></select>
+        <select id="fSort">
+          <option value="date">최신 공개순</option><option value="dateAsc">오래된 공개순</option>
+          <option value="nq">여러 검색식에 잡힌 순</option><option value="n">표본 많은 순</option><option value="acc">GSE 번호순</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="filterline"><b id="listCount"></b><button class="btn" id="fReset" type="button" hidden>필터 해제</button></div>
+      <div class="tscroll"><table class="list"><thead><tr><th>GSE</th><th>연구 제목</th><th>종</th><th>표본 수</th><th>공개일</th><th>검색식</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="card chart" style="margin-top:12px">
+      <details><summary><h3 style="display:inline">검색식별 수집 기록</h3> <span class="muted small">GEO가 해석한 검색식, 건수 대조, 경고</span></summary>
+        <div class="tscroll" style="margin-top:10px"><table class="qtable" id="qtable"></table></div>
+      </details>
+    </section>
+  </div>
+
+  <p class="foot-note">NCBI E-utilities(db=gds)로 이 브라우저에서 GEO에 직접 조회합니다. 검색식 외의 개인 정보는 보내지 않으며, API 키가 없으면 NCBI 규정에 맞춰 초당 3건 이하로 요청합니다. 결과는 메타데이터 단계이며, 표본 특성·실제 비교군·발현 자료는 각 GSE 원본에서 확인해야 합니다.</p>
+</main>
+
+<div class="ov" id="anOv" hidden role="dialog" aria-modal="true" aria-labelledby="anTitle">
+  <div class="ovp">
+    <div class="ovh"><div><h2 id="anTitle"></h2><p id="anSub"></p><div class="steps" id="anSteps" style="margin-top:8px"></div></div><button class="btn" id="anClose" type="button">닫기</button></div>
+    <div class="ovb" id="anBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+{
+const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+const TOOL = "geo_query_compare";
+const AGE = '(aging OR ageing OR aged OR "old age" OR "young and old" OR sarcopenia)';
+const TAXA = [["사람", '"Homo sapiens"[Organism]'], ["랫드", '("Rattus norvegicus"[Organism] OR "Rattus rattus"[Organism])'], ["마우스", '"Mus musculus"[Organism]']];
+const TISSUE = [
+  ["골격근", '("skeletal muscle" OR myofiber OR gastrocnemius OR soleus OR quadriceps OR vastus OR "tibialis anterior" OR "extensor digitorum longus" OR diaphragm OR masseter OR trapezius OR triceps)'],
+  ["심근", "(heart OR cardiac OR myocardium OR ventricle OR ventricular OR atrium OR atrial OR cardiomyocyte)"],
+  ["평활근", '("smooth muscle" OR VSMC OR vascular OR aorta OR artery OR detrusor OR bladder OR colon OR intestine OR myometrium OR airway OR bronchial)']];
+const EXAMPLE = [...TAXA.flatMap(([s, t]) => TISSUE.map(([n, q]) => `${s} ${n} | ${t} AND ${AGE} AND ${q}`)),
+  `다조직 노화 | (${TAXA.map(x => x[1]).join(" OR ")}) AND ${AGE} AND ("multiple tissues" OR "multiple organs" OR "multi-tissue" OR "multi-organ" OR "aging atlas" OR "ageing atlas")`].join("\n");
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("ko-KR");
+const no = i => i < 20 ? String.fromCharCode(0x2460 + i) : "(" + (i + 1) + ")";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let DATA = null, MEMBER = null, abortFlag = false;
+const UI = { filt: [], page: 0, open: new Set(), bar: "query", x: "combo", showAll: false };
+
+/* ---------- 입력 ---------- */
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
+function lineCount(){ $("#lineCount").textContent = `검색식 ${parseQueries($("#queries").value).length}개`; }
+$("#queries").value = store.get("geoqc.queries") || "";
+$("#queries").addEventListener("input", () => { store.set("geoqc.queries", $("#queries").value); lineCount(); });
+$("#btnExample").onclick = () => { $("#queries").value = EXAMPLE; store.set("geoqc.queries", EXAMPLE); lineCount(); $("#queries").focus(); };
+
+function parseQueries(text){
+  const out = [];
+  text.split(/\r?\n/).forEach(line => {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) return;
+    const i = t.indexOf("|");
+    if (i > 0 && i < 60 && !/[\[\]()"]/.test(t.slice(0, i))) out.push({ label: t.slice(0, i).trim(), query: t.slice(i + 1).trim() });
+    else out.push({ label: "", query: t });
+  });
+  const seen = {};
+  out.forEach((o, k) => { if (!o.label) o.label = "검색식 " + (k + 1); if (seen[o.label]) o.label += " (" + (++seen[o.label]) + ")"; else seen[o.label] = 1; });
+  return out.filter(o => o.query);
+}
+
+/* ---------- NCBI 요청 ---------- */
+let lastReq = 0;
+async function eutil(endpoint, params){
+  const key = $("#apiKey").value.trim();
+  const gap = key ? 110 : 360;
+  const body = new URLSearchParams({ ...params, retmode: "json", tool: TOOL });
+  if (key) body.set("api_key", key);
+  for (let attempt = 0; attempt < 6; attempt++){
+    if (abortFlag) throw new Error("검색을 중지했습니다.");
+    const wait = lastReq + gap - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastReq = Date.now();
+    try {
+      const r = await fetch(EUTILS + endpoint, { method: "POST", body });
+      if (r.status === 429 || r.status >= 500) throw new Error("HTTP " + r.status);
+      if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 200));
+      const j = JSON.parse(await r.text());
+      if (j.error && /rate|limit/i.test(j.error)) throw new Error(j.error);
+      return j;
+    } catch(e){
+      if (abortFlag) throw e;
+      if (/^HTTP 4\d\d /.test(e.message)) throw e;
+      await sleep(1000 * 2 ** attempt);
+    }
+  }
+  throw new Error("NCBI GEO에 연결하거나 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.");
+}
+function status(msg, pct, error){
+  $("#status").hidden = !msg;
+  $("#status").classList.toggle("error", !!error);
+  $("#statusText").textContent = msg || "";
+  $(".bar").hidden = pct == null;
+  if (pct != null) $("#barFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
+}
+
+async function run(){
+  const qs = parseQueries($("#queries").value);
+  if (!qs.length){ status("검색식을 한 줄 이상 입력해 주세요.", null, true); return; }
+  abortFlag = false;
+  $("#btnRun").disabled = true; $("#btnStop").hidden = false;
+  const gseOnly = $("#optGse").checked;
+  const data = { createdAt: new Date().toISOString(), gseOnly, queries: [], studies: {} };
+  try {
+    for (let k = 0; k < qs.length; k++){
+      const q = qs[k];
+      const term = gseOnly ? `(${q.query}) AND gse[ETYP]` : q.query;
+      const ids = new Set();
+      let count = 0, retstart = 0, first = null;
+      const PAGE = 5000;
+      do {
+        status(`검색식 ${k}/${qs.length} 완료 · ${q.label} ID 수집 중`, (k / qs.length) * 45);
+        const r = (await eutil("esearch.fcgi", { db: "gds", term, retmax: PAGE, retstart })).esearchresult;
+        if (!r) throw new Error(`${q.label}: GEO 응답이 비어 있습니다.`);
+        first ||= r;
+        count = +r.count;
+        (r.idlist || []).forEach(id => ids.add(id));
+        retstart += PAGE;
+      } while (retstart < count);
+      const warnings = [], w = first.warninglist || {}, er = first.errorlist || {};
+      (w.phrasesignored || []).forEach(x => warnings.push(`무시된 구절: ${x}`));
+      (w.quotedphrasesnotfound || []).forEach(x => warnings.push(`찾지 못한 인용구: ${x}`));
+      (w.outputmessages || []).forEach(x => warnings.push(x));
+      (er.phrasesnotfound || []).forEach(x => warnings.push(`찾지 못한 용어: ${x}`));
+      (er.fieldsnotfound || []).forEach(x => warnings.push(`없는 필드: ${x}`));
+      if (ids.size !== count) warnings.push(`GEO 보고 ${count}건 중 ${ids.size}건만 수집됨`);
+      data.queries.push({ label: q.label, query: q.query, term, count, ids: [...ids], translation: first.querytranslation || "", warnings });
+    }
+    const all = [...new Set(data.queries.flatMap(q => q.ids))];
+    const B = 400;
+    for (let i = 0; i < all.length; i += B){
+      status(`중복을 합친 연구 ${fmt(all.length)}건의 상세 정보 수집 중 · ${fmt(i)} / ${fmt(all.length)}`, 45 + (i / all.length) * 55);
+      const chunk = all.slice(i, i + B);
+      const res = (await eutil("esummary.fcgi", { db: "gds", id: chunk.join(",") })).result || {};
+      chunk.forEach(uid => {
+        const d = res[uid];
+        if (!d || d.error){ data.studies[uid] = { acc: "UID " + uid, title: "(요약 정보를 받지 못함)", missing: true }; return; }
+        data.studies[uid] = {
+          acc: d.accession || ("GSE" + d.gse), title: d.title || "", summary: d.summary || "",
+          taxon: d.taxon || "", gdstype: d.gdstype || "", n: +d.n_samples || 0, pdat: d.pdat || "",
+          gpl: d.gpl ? String(d.gpl).split(";").filter(Boolean).map(x => "GPL" + x) : [],
+          pmids: (d.pubmedids || []).map(String),
+          gds: d.entrytype === "GSE" && d.gds ? String(d.gds).split(";").filter(Boolean).map(x => "GDS" + x) : []
+        };
+      });
+    }
+    const miss = Object.values(data.studies).filter(s => s.missing).length;
+    const warn = data.queries.filter(q => q.warnings.length).length;
+    status(`수집을 완료했습니다.${miss ? ` 요약을 받지 못한 연구 ${miss}건이 있습니다.` : ""}${warn ? ` 검색어 처리 알림 ${warn}건은 아래 "검색식별 수집 기록"에서 확인하세요.` : ""}`, null);
+    load(data);
+  } catch(e){
+    status(e.message, null, true);
+  } finally {
+    $("#btnRun").disabled = false; $("#btnStop").hidden = true;
+  }
+}
+$("#btnRun").onclick = run;
+$("#btnStop").onclick = () => { abortFlag = true; };
+
+/* ---------- 결과 ---------- */
+function load(data){
+  DATA = data; MEMBER = {};
+  data.queries.forEach((q, k) => q.ids.forEach(id => (MEMBER[id] ||= []).push(k)));
+  UI.filt = data.queries.map(() => 0); UI.page = 0; UI.open.clear(); UI.showAll = false;
+  $("#empty").hidden = true; $("#results").hidden = false;
+  const Q = data.queries, uids = Object.keys(MEMBER);
+  const reported = Q.reduce((s, q) => s + q.count, 0), collected = Q.reduce((s, q) => s + q.ids.length, 0);
+  const shared = Object.values(MEMBER).filter(m => m.length > 1).length;
+  $("#resMeta").textContent = `${new Date(data.createdAt).toLocaleString("ko-KR")} 조회 · 검색식 ${Q.length}개 · ${data.gseOnly ? "GSE 시리즈 메타데이터" : "모든 GEO 항목"}`;
+  $("#sReported").textContent = fmt(reported);
+  $("#sCollected").textContent = fmt(collected);
+  $("#sCollectedNote").innerHTML = collected === reported ? '<span class="ok">✓ 모든 검색식에서 빠짐없이 수집</span>' : '<span class="warn">일부 누락, 수집 기록 확인</span>';
+  $("#sUnique").textContent = fmt(uids.length);
+  $("#sShared").textContent = fmt(shared);
+  $("#sSharedNote").textContent = uids.length ? `고유 연구의 ${Math.round(shared / uids.length * 100)}%` : "";
+  const orgs = {}, types = {};
+  uids.forEach(u => { const s = data.studies[u] || {};
+    split(s.taxon).forEach(t => orgs[t] = (orgs[t] || 0) + 1);
+    split(s.gdstype).forEach(t => types[t] = (types[t] || 0) + 1); });
+  DATA.orgCounts = orgs;
+  const opt = (o, first) => `<option value="">${first}</option>` + Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<option value="${esc(k)}">${esc(k)} (${fmt(v)})</option>`).join("");
+  $("#fOrg").innerHTML = opt(orgs, "모든 종"); $("#fType").innerHTML = opt(types, "모든 실험 유형");
+  ["#fText", "#fMinN"].forEach(s => $(s).value = "");
+  renderBars(); renderX(); renderList(); renderQTable();
+  setTimeout(() => $("#results").scrollIntoView({ behavior: "smooth" }), 50);
+}
+const split = s => String(s || "").split(/;\s*/).filter(Boolean);
+
+function setFilter(filt, org){
+  UI.filt = filt; UI.page = 0;
+  $("#fOrg").value = org || ""; $("#fText").value = "";
+  renderBars(); renderX(); renderList();
+  $("#library").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const blank = () => DATA.queries.map(() => 0);
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+function seg(id, key, fn){ document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { UI[key] = b.dataset.v; document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); fn(); }); }
+seg("barMode", "bar", () => renderBars());
+seg("xMode", "x", () => renderX());
+
+function renderBars(){
+  const Q = DATA.queries;
+  const names = UI.bar === "query" ? Q.map(q => q.label) : Object.keys(DATA.orgCounts);
+  const lw = Math.min(13, Math.max(4, ...names.map(t => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.55), 0))) + 0.6);
+  $("#bars").style.setProperty("--lw", lw.toFixed(1) + "em");
+  $("#barLegend").hidden = UI.bar !== "query";
+  if (UI.bar === "query"){
+    const only = Q.map(() => 0);
+    Object.values(MEMBER).forEach(m => { if (m.length === 1) only[m[0]]++; });
+    const max = Math.max(1, ...Q.map(q => q.ids.length));
+    $("#bars").innerHTML = Q.map((q, k) => {
+      const f = blank(); f[k] = 1; const on = same(UI.filt, f) && !$("#fOrg").value;
+      const n = q.ids.length;
+      return `<button class="brow ${on ? "on" : ""}" data-k="${k}" title="${esc(q.label)}: ${fmt(n)}건 (이 검색식에서만 ${fmt(only[k])}건)"><span>${esc(q.label)}</span><span class="track" style="width:${n / max * 100}%"><i class="f1" style="width:${n ? only[k] / n * 100 : 0}%"></i><i class="f2" style="flex:1"></i></span><b>${fmt(n)}</b></button>`;
+    }).join("");
+    $("#bars").querySelectorAll(".brow").forEach(b => b.onclick = () => { const f = blank(); f[+b.dataset.k] = 1; setFilter(f); });
+  } else {
+    const rows = Object.entries(DATA.orgCounts).sort((a, b) => b[1] - a[1]);
+    const max = rows.length ? rows[0][1] : 1;
+    $("#bars").innerHTML = rows.map(([o, n]) => `<button class="brow ${$("#fOrg").value === o ? "on" : ""}" data-o="${esc(o)}"><span>${esc(o)}</span><span class="track" style="width:${n / max * 100}%"><i class="f1" style="flex:1"></i></span><b>${fmt(n)}</b></button>`).join("")
+      + `<p class="note">여러 종을 포함한 연구는 종마다 한 번씩 셉니다.</p>`;
+    $("#bars").querySelectorAll(".brow").forEach(b => b.onclick = () => setFilter(blank(), b.dataset.o));
+  }
+}
+
+function combos(){
+  const c = {};
+  Object.values(MEMBER).forEach(m => { const k = m.join(","); c[k] = (c[k] || 0) + 1; });
+  return Object.entries(c).map(([k, n]) => [k.split(",").map(Number), n]).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length);
+}
+const comboFilt = members => DATA.queries.map((_, i) => members.includes(i) ? 1 : 2);
+
+function renderX(){
+  const Q = DATA.queries, n = Q.length, box = $("#xBox");
+  if (n < 2){ box.innerHTML = '<p class="note">검색식을 두 개 이상 넣으면 교집합이 표시됩니다.</p>'; $("#xNote").textContent = ""; return; }
+  if (UI.x === "matrix") return renderMatrix();
+  const cs = combos();
+  if (n <= 3) return renderVenn(cs);
+  const show = UI.showAll ? cs : cs.slice(0, 12);
+  const max = cs[0][1];
+  box.innerHTML = `<div class="key">${Q.map((q, i) => `<span>${no(i)} ${esc(q.label)}</span>`).join("")}</div>
+    <table class="upset"><tr>${Q.map((q, i) => `<th title="${esc(q.label)}">${no(i)}</th>`).join("")}<th></th><th></th></tr>
+    ${show.map(([m, c], r) => { const on = same(UI.filt, comboFilt(m));
+      return `<tr class="urow ${on ? "on" : ""}" data-r="${r}" title="${esc(m.map(i => Q[i].label).join(" ∩ "))}에만 해당: ${fmt(c)}건">${Q.map((_, i) => `<td><span class="dot ${m.includes(i) ? "on" : ""}"></span></td>`).join("")}<td style="width:45%"><div class="utrack" style="width:${Math.max(2, c / max * 100)}%"></div></td><td class="n">${fmt(c)}</td></tr>`; }).join("")}</table>
+    ${cs.length > 12 ? `<button class="btn" id="moreCombos" style="margin-top:8px">${UI.showAll ? "상위 12개만 보기" : `조합 ${fmt(cs.length)}개 모두 보기`}</button>` : ""}`;
+  box.querySelectorAll(".urow").forEach(tr => tr.onclick = () => setFilter(comboFilt(show[+tr.dataset.r][0])));
+  const more = $("#moreCombos"); if (more) more.onclick = () => { UI.showAll = !UI.showAll; renderX(); };
+  $("#xNote").textContent = "각 줄은 초록 점의 검색식들에만 동시에 잡힌 연구 수입니다. 줄을 누르면 그 연구만 목록에 나옵니다.";
+}
+
+function renderVenn(cs){
+  const Q = DATA.queries, n = Q.length;
+  const cnt = {}; cs.forEach(([m, c]) => cnt[m.join(",")] = c);
+  const centers = n === 2 ? [[120, 105], [200, 105]] : [[122, 88], [198, 88], [160, 152]];
+  const cols = ["var(--venn1)", "var(--venn2)", "var(--venn3)"];
+  const areas = n === 2 ? [[[0], 100, 105], [[1], 220, 105], [[0, 1], 160, 105]]
+    : [[[0], 100, 72], [[1], 220, 72], [[2], 160, 182], [[0, 1], 160, 64], [[0, 2], 126, 128], [[1, 2], 194, 128], [[0, 1, 2], 160, 108]];
+  let s = `<svg class="venn" viewBox="0 0 320 ${n === 2 ? 210 : 240}">` + centers.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="70" fill="${cols[i]}" fill-opacity=".28" stroke="${cols[i]}"/>`).join("");
+  areas.forEach(([m, x, y], r) => { const v = fmt(cnt[m.join(",")] || 0), w = Math.max(30, v.length * 8 + 10);
+    const on = same(UI.filt, comboFilt(m));
+    s += `<g class="reg ${on ? "on" : ""}" data-r="${r}" tabindex="0"><title>${esc(m.map(i => Q[i].label).join(" ∩ "))}에만 해당: ${v}건</title><rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="6"/><text x="${x}" y="${y + 1}">${v}</text></g>`; });
+  s += "</svg>" + `<div class="legend" style="justify-content:center">${Q.map((q, i) => `<span><i style="background:${cols[i]};border-radius:50%"></i>${esc(q.label)}</span>`).join("")}</div>`;
+  $("#xBox").innerHTML = s;
+  $("#xBox").querySelectorAll(".reg").forEach(g => { const go = () => setFilter(comboFilt(areas[+g.dataset.r][0])); g.onclick = go; g.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
+  $("#xNote").textContent = "각 영역의 숫자는 그 검색식들에만 잡힌 연구 수입니다. 숫자를 누르면 목록이 바뀝니다.";
+}
+
+function renderMatrix(){
+  const Q = DATA.queries, sets = Q.map(q => new Set(q.ids));
+  const I = Q.map((_, i) => Q.map((_, j) => { let c = 0; sets[i].forEach(x => { if (sets[j].has(x)) c++; }); return c; }));
+  let max = 1; I.forEach((r, i) => r.forEach((c, j) => { if (i !== j) max = Math.max(max, c); }));
+  let h = `<table class="matrix"><tr><th></th>${Q.map((q, i) => `<th class="c" title="${esc(q.label)}">${no(i)}</th>`).join("")}</tr>`;
+  Q.forEach((q, i) => { h += `<tr><th>${no(i)} ${esc(q.label)}</th>` + Q.map((_, j) => { const c = I[i][j], a = i === j ? 0 : c / max;
+    const st = i === j ? "background:var(--soft);font-weight:800" : `background:rgba(var(--heat),${(a * .85).toFixed(3)});${a > .55 ? "color:#fff" : ""}`;
+    return `<td data-i="${i}" data-j="${j}" style="${st}" title="${esc(q.label)} ∩ ${esc(Q[j].label)}: ${fmt(c)}건">${fmt(c)}</td>`; }).join("") + "</tr>"; });
+  $("#xBox").innerHTML = h + "</table>";
+  $("#xBox").querySelectorAll("td").forEach(td => td.onclick = () => { const f = blank(); f[+td.dataset.i] = 1; f[+td.dataset.j] = 1; setFilter(f); });
+  $("#xNote").textContent = "두 검색식에 모두 잡힌 연구 수(다른 검색식 포함 여부 무관)입니다. 대각선은 각 검색식의 전체 건수이며, 칸을 누르면 목록이 바뀝니다.";
+}
+
+/* ---------- 목록 ---------- */
+function renderChips(){
+  $("#chips").innerHTML = `<span class="lbl">검색식 조건</span>` + DATA.queries.map((q, i) => `<button class="chip ${["", "inc", "exc"][UI.filt[i]]}" data-i="${i}" title="누를 때마다 포함 → 제외 → 상관없음">${UI.filt[i] === 1 ? "✓ " : ""}${esc(q.label)}</button>`).join("");
+  $("#chips").querySelectorAll(".chip").forEach(c => c.onclick = () => { const i = +c.dataset.i; UI.filt[i] = (UI.filt[i] + 1) % 3; UI.page = 0; renderBars(); renderX(); renderList(); });
+}
+function filtered(){
+  const txt = $("#fText").value.trim().toLowerCase(), org = $("#fOrg").value, typ = $("#fType").value, minN = +$("#fMinN").value || 0, av = $("#fAvail").value;
+  const out = [];
+  for (const [uid, m] of Object.entries(MEMBER)){
+    let ok = true;
+    for (let i = 0; i < UI.filt.length && ok; i++){ const has = m.includes(i); if ((UI.filt[i] === 1 && !has) || (UI.filt[i] === 2 && has)) ok = false; }
+    if (!ok) continue;
+    const s = DATA.studies[uid] || { acc: "UID " + uid };
+    if (org && !split(s.taxon).includes(org)) continue;
+    if (typ && !split(s.gdstype).includes(typ)) continue;
+    if (minN && (s.n || 0) < minN) continue;
+    if (av){ const a = availOf(s); if (av === "expr" && !isExpr(s.gdstype)) continue; if (av === "hideNo" && a && a.k === "no") continue; if (av === "ok" && !(a && a.k === "ok")) continue; }
+    if (txt && !`${s.acc} ${s.title} ${s.summary}`.toLowerCase().includes(txt)) continue;
+    out.push({ uid, s, m });
+  }
+  const d = x => (x.s.pdat || "").replace(/\//g, ""), an = x => +String(x.s.acc).replace(/\D/g, "") || 0;
+  const cmp = { date: (a, b) => d(b).localeCompare(d(a)) || an(b) - an(a), dateAsc: (a, b) => d(a).localeCompare(d(b)) || an(a) - an(b),
+    nq: (a, b) => b.m.length - a.m.length || d(b).localeCompare(d(a)), n: (a, b) => (b.s.n || 0) - (a.s.n || 0), acc: (a, b) => an(a) - an(b) }[$("#fSort").value];
+  return out.sort(cmp);
+}
+function filterLabel(){
+  const Q = DATA.queries, inc = Q.filter((_, i) => UI.filt[i] === 1).map(q => q.label), exc = Q.filter((_, i) => UI.filt[i] === 2);
+  const parts = [];
+  if (inc.length) parts.push(inc.join(" ∩ ") + (exc.length === Q.length - inc.length && exc.length ? "에만 해당" : ""));
+  if (exc.length && exc.length !== Q.length - inc.length) parts.push(exc.map(q => q.label).join(", ") + " 제외");
+  if ($("#fOrg").value) parts.push($("#fOrg").value);
+  return parts.join(" · ");
+}
+const PER = 50;
+function renderList(){
+  renderChips();
+  const rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PER));
+  UI.page = Math.min(UI.page, pages - 1);
+  const lbl = filterLabel();
+  $("#listCount").textContent = `${lbl ? lbl + ": " : ""}${fmt(rows.length)}건 표시 · 전체 ${fmt(Object.keys(MEMBER).length)}건`;
+  $("#fReset").hidden = !lbl && !$("#fText").value && !$("#fType").value && !$("#fMinN").value && !$("#fAvail").value;
+  const Q = DATA.queries;
+  let h = "";
+  rows.slice(UI.page * PER, UI.page * PER + PER).forEach(({ uid, s, m }) => {
+    const url = /^G(SE|DS)\d+/.test(s.acc) ? "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=" + s.acc : "https://www.ncbi.nlm.nih.gov/gds/" + uid;
+    h += `<tr class="main" data-uid="${uid}" tabindex="0" aria-expanded="${UI.open.has(uid)}"><td><a class="acc" href="${url}" target="_blank" rel="noopener">${esc(s.acc)} ↗</a></td><td class="t">${esc(s.title)} <span class="av" data-av="${esc(s.acc)}">${availBadge(s)}</span></td><td class="small">${esc(s.taxon)}</td><td class="num">${s.n ? fmt(s.n) : "—"}</td><td class="small" style="white-space:nowrap">${esc(s.pdat)}</td><td>${m.map(i => `<span class="tag">${esc(Q[i].label)}</span>`).join("")}</td></tr>`;
+    if (UI.open.has(uid)){
+      const pm = (s.pmids || []).map(p => `<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(p)}/" target="_blank" rel="noopener">PMID ${esc(p)} ↗</a>`).join(" · ");
+      const gpl = (s.gpl || []).map(p => `<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${encodeURIComponent(p)}" target="_blank" rel="noopener">${esc(p)}</a>`).join(", ");
+      h += `<tr class="det"><td></td><td colspan="5"><div>${esc(s.summary) || '<span class="muted">요약 없음</span>'}</div>
+        <div class="small" style="margin-top:8px">${esc(s.gdstype)} · <a href="${url}" target="_blank" rel="noopener">GEO 원본 ↗</a> · ${pm ? "논문 " + pm : "연결된 논문 없음"}${gpl ? " · 플랫폼 " + gpl : ""}${(s.gds || []).length ? " · 큐레이션 데이터셋 " + s.gds.map(esc).join(", ") : ""}</div>
+        <div style="margin-top:10px"><button class="btn primary" data-an="${uid}" type="button">그룹 비교 플롯 보기</button> <span class="small muted">데이터셋에 적힌 이름(나이·처리·유전형 등)으로 샘플을 두 그룹으로 나눈 근거를 먼저 확인한 뒤 볼케이노 플롯을 그립니다.</span>${(() => { const a = availOf(s); return a ? `<div class="small" style="margin-top:6px"><b>${AV_LABEL[a.k]}</b>: ${esc(a.t)}</div>` : ""; })()}</div></td></tr>`;
+    }
+  });
+  $("#rows").innerHTML = h || `<tr><td colspan="6" class="muted">조건에 맞는 연구가 없습니다.</td></tr>`;
+  $("#rows").querySelectorAll("tr.main").forEach(tr => tr.onclick = e => { if (e.target.closest("a")) return; const u = tr.dataset.uid; UI.open.has(u) ? UI.open.delete(u) : UI.open.add(u); renderList(); $(`#rows tr.main[data-uid="${u}"]`)?.focus(); });
+  $("#rows").querySelectorAll("tr.main").forEach(tr => tr.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("a")){ e.preventDefault(); tr.click(); } });
+  $("#rows").querySelectorAll("[data-an]").forEach(b => b.onclick = () => anOpen(b.dataset.an));
+  $("#pager").innerHTML = pages > 1 ? `<button class="btn" data-p="${UI.page - 1}" ${UI.page ? "" : "disabled"}>이전</button><span>${UI.page + 1} / ${pages}</span><button class="btn" data-p="${UI.page + 1}" ${UI.page < pages - 1 ? "" : "disabled"}>다음</button>` : "";
+  $("#pager").querySelectorAll("button").forEach(b => b.onclick = () => { UI.page = +b.dataset.p; renderList(); $("#library").scrollIntoView(); });
+  $("#btnCsv").disabled = !rows.length;
+  setTimeout(availProbeVisible, 0);
+}
+["#fText", "#fType", "#fMinN", "#fSort", "#fAvail"].forEach(s => $(s).addEventListener("input", () => { UI.page = 0; renderList(); }));
+$("#fOrg").addEventListener("input", () => { UI.page = 0; renderBars(); renderList(); });
+$("#fReset").onclick = () => { $("#fType").value = ""; $("#fMinN").value = ""; $("#fAvail").value = ""; setFilter(blank()); };
+
+function renderQTable(){
+  const Q = DATA.queries;
+  $("#qtable").innerHTML = `<tr><th>검색식</th><th style="text-align:right">GEO 보고</th><th style="text-align:right">수집</th><th></th></tr>` + Q.map(q => `<tr>
+    <td><b>${esc(q.label)}</b>${q.warnings.map(w => `<div class="warn small">${esc(w)}</div>`).join("")}<code class="tr">입력: ${esc(q.query)}</code><code class="tr">GEO 해석: ${esc(q.translation)}</code></td>
+    <td class="num">${fmt(q.count)}</td><td class="num">${fmt(q.ids.length)} ${q.ids.length === q.count ? '<span class="ok">✓</span>' : '<span class="warn">⚠</span>'}</td>
+    <td><a href="https://www.ncbi.nlm.nih.gov/gds/?term=${encodeURIComponent(q.term)}" target="_blank" rel="noopener" style="white-space:nowrap">GEO에서 같은 검색 ↗</a></td></tr>`).join("");
+}
+
+/* ---------- 저장 / 불러오기 / CSV ---------- */
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const stamp = () => new Date(DATA.createdAt).toISOString().slice(0, 10);
+$("#btnSave").onclick = () => { const { orgCounts, ...d } = DATA; download(`GEO_비교결과_${stamp()}.json`, JSON.stringify(d), "application/json"); };
+$("#btnLoad").onclick = () => $("#fileLoad").click();
+$("#fileLoad").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.queries) || !d.studies) throw new Error("이 비교기에서 저장한 결과 파일이 아닙니다.");
+    d.queries.forEach(q => { q.warnings ||= []; });
+    $("#queries").value = d.queries.map(q => `${q.label} | ${q.query}`).join("\n"); lineCount();
+    $("#optGse").checked = !!d.gseOnly;
+    status(`저장한 결과를 열었습니다 (${new Date(d.createdAt).toLocaleString("ko-KR")} 조회).`, null);
+    load(d);
+  } catch(err){ status("결과 파일을 열 수 없습니다. " + err.message, null, true); }
+  e.target.value = "";
+};
+$("#btnCsv").onclick = () => {
+  const rows = filtered(), Q = DATA.queries;
+  const c = v => { const t = String(v ?? ""); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
+  const lines = [["GSE", "연구 제목", "종", "실험 유형", "표본 수", "공개일", "PubMed", "GEO 링크", "잡힌 검색식 수", ...Q.map(q => q.label)].map(c).join(",")];
+  rows.forEach(({ s, m }) => lines.push([s.acc, s.title, s.taxon, s.gdstype, s.n || "", s.pdat, (s.pmids || []).join(" "), "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=" + s.acc, m.length, ...Q.map((_, i) => m.includes(i) ? 1 : 0)].map(c).join(",")));
+  download(`GEO_연구목록_${stamp()}.csv`, "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
+};
+
+/* ================= 연구별 young vs old 분석 ================= */
+let SERVER = false;
+fetch("/health", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { SERVER = !!(j && j.proxy); }).catch(() => {});
+
+const AN = { st: null };
+const PROXY = u => "/proxy?url=" + encodeURIComponent(u);
+const GEO2R = acc => "https://www.ncbi.nlm.nih.gov/geo/geo2r/?acc=" + encodeURIComponent(acc);
+const nnn = acc => { const m = acc.match(/^([A-Z]+)(\d+)$/); return m[2].length > 3 ? m[1] + m[2].slice(0, -3) + "nnn" : m[1] + "nnn"; };
+
+function httpMsg(code){
+  return code === 404 ? "GEO 서버에 해당 파일이나 폴더가 없습니다(HTTP 404)."
+    : code === 403 ? "GEO 서버가 이 파일 접근을 거절했습니다(HTTP 403)."
+    : code === 502 ? "로컬 서버가 NCBI에 연결하지 못했습니다(HTTP 502). 인터넷 연결을 확인하거나 잠시 후 다시 시도해 주세요."
+    : `GEO 서버 응답 오류(HTTP ${code}).`;
+}
+async function geoFetch(url){
+  if (SERVER){
+    try { return await fetch(PROXY(url)); }
+    catch(e){ throw new Error("로컬 서버(geo_server.py)에 연결되지 않습니다. 서버 창이 닫혔을 수 있어요. start_geo_compare.bat을 다시 실행하거나 페이지를 새로고침해 주세요."); }
+  }
+  try { return await fetch(url); }
+  catch(e){ throw new Error("NCBI GEO에 연결하지 못했습니다. 인터넷 연결을 확인하거나 잠시 후 다시 시도해 주세요. (기관 방화벽이 ftp.ncbi.nlm.nih.gov를 막는 경우도 있습니다)"); }
+}
+// NCBI가 만든 RNA-seq count 파일 찾기 (geo/download 페이지 대신 FTP 폴더 목록 사용: 브라우저에서 직접 읽을 수 있음)
+const RC_DIR = {};
+async function findNcbiCounts(acc){
+  const dir = `https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/${nnn(acc)}/`;
+  if (!(dir in RC_DIR)){ try { RC_DIR[dir] = await getText(dir, false); } catch(e){ if (e.status === 404) RC_DIR[dir] = ""; else throw e; } }
+  const f = (RC_DIR[dir].match(new RegExp(`href="(${acc}_raw_counts_[^"]+\\.tsv\\.gz)"`)) || [])[1];
+  return f ? { url: dir + f, file: f, genome: (f.match(/_raw_counts_(.+?)_NCBI/) || [])[1] || "" } : null;
+}
+async function getText(url, gz){
+  const r = await geoFetch(url);
+  if (!r.ok) { const e = new Error(httpMsg(r.status)); e.status = r.status; throw e; }
+  if (!gz) return r.text();
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if (buf[0] !== 0x1f || buf[1] !== 0x8b) throw new Error("압축 파일 대신 다른 응답이 왔습니다");
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
+function anOpen(uid){
+  const s = DATA.studies[uid] || {};
+  $("#anTitle").textContent = `${s.acc} · ${s.title || ""}`; $("#anTitle").title = $("#anTitle").textContent;
+  $("#anSub").innerHTML = `${esc(s.taxon)} · ${esc(s.gdstype)} · 표본 ${fmt(s.n || 0)}개 · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${encodeURIComponent(s.acc)}" target="_blank" rel="noopener">GEO 원본 ↗</a> · <a href="${GEO2R(s.acc)}" target="_blank" rel="noopener">GEO2R ↗</a>`;
+  AN.ret = document.activeElement;
+  $("#anOv").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#anClose").focus(), 0);
+  AN.st = { acc: s.acc, taxon: s.taxon || "", gdstype: s.gdstype || "", stepEl: null };
+  anSteps(1);
+  anLoad().catch(e => { $("#anBody").innerHTML = `<div class="panel"><div class="alert err">자료를 불러오지 못했습니다. ${esc(e.message)}</div><p class="note">GEO2R로 확인할 수 있어요: <a href="${GEO2R(AN.st.acc)}" target="_blank" rel="noopener">GEO2R에서 열기 ↗</a></p></div>`; });
+}
+function anClose(){ $("#anOv").hidden = true; document.body.style.overflow = ""; AN.st = null; if (AN.ret && document.contains(AN.ret)) AN.ret.focus(); }
+$("#anClose").onclick = anClose;
+$("#anOv").addEventListener("click", e => { if (e.target.id === "anOv") anClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#anOv").hidden) anClose(); });
+function anSteps(k){ $("#anSteps").innerHTML = ["1 원자료 불러오기", "2 비교 그룹 확인", "3 플롯"].map((t, i) => `<span class="${i + 1 === k ? "on" : ""}">${t}</span>`).join(""); }
+function anMsg(msg){ $("#anBody").innerHTML = `<div class="panel"><p>${esc(msg)}</p><div class="bar busy" role="progressbar" aria-label="불러오는 중"><i></i></div></div>`; }
+
+/* ---------- 1. 원자료 ---------- */
+async function anLoad(){
+  const st = AN.st, acc = st.acc;
+  anMsg("GEO에서 series matrix 목록을 확인하는 중…");
+  const base = `https://ftp.ncbi.nlm.nih.gov/geo/series/${nnn(acc)}/${acc}/matrix/`;
+  let listing = "";
+  try { listing = await getText(base, false); }
+  catch(e){ if (e.status !== 404) throw e; }
+  const files = [...new Set([...listing.matchAll(/href="([^"\/]*_series_matrix\.txt\.gz)"/g)].map(m => m[1]))];
+  if (!files.length){ await anLoadNoMatrix(); return; }
+  st.files = files;
+  st.platforms = [];
+  for (let i = 0; i < files.length; i++){
+    anMsg(`series matrix 받는 중 (${i + 1}/${files.length}) · ${files[i]} · 큰 파일은 수십 초 걸릴 수 있어요`);
+    st.platforms.push(parseMatrix(await getText(base + files[i], true), files[i]));
+  }
+  st.pi = st.platforms.reduce((b, p, i) => p.samples.length > st.platforms[b].samples.length ? i : b, 0);
+  await anPreparePlatform();
+}
+
+function cells(line){ return line.split("\t").slice(1).map(c => c.replace(/^"|"$/g, "")); }
+function parseMatrix(txt, file){
+  const lines = txt.split(/\r?\n/);
+  const meta = {}, charLines = [];
+  let gpl = "", i = 0;
+  for (; i < lines.length; i++){
+    const l = lines[i];
+    if (l.startsWith("!series_matrix_table_begin")) break;
+    if (!l.startsWith("!Sample_")) continue;
+    const key = l.slice(8, l.indexOf("\t") < 0 ? undefined : l.indexOf("\t"));
+    if (key === "characteristics_ch1") charLines.push(cells(l));
+    else if (!(key in meta)) meta[key] = cells(l);
+    else meta[key] = meta[key].map((v, k) => v + " | " + (cells(l)[k] || ""));
+  }
+  const gsm = meta.geo_accession || [];
+  gpl = (meta.platform_id || [])[0] || "";
+  const samples = gsm.map((g, k) => {
+    const chars = {};
+    charLines.forEach(cl => {
+      const c = (cl[k] || "").trim(); if (!c) return;
+      const j = c.indexOf(":");
+      let key = j > 0 ? c.slice(0, j).trim().toLowerCase() : "특성";
+      const val = j > 0 ? c.slice(j + 1).trim() : c;
+      while (key in chars) key += "*";
+      chars[key] = val;
+    });
+    return { gsm: g, title: (meta.title || [])[k] || "", source: (meta.source_name_ch1 || [])[k] || "", desc: (meta.description || [])[k] || "", chars, organism: (meta.organism_ch1 || [])[k] || "" };
+  });
+  // 데이터 표
+  const ids = [], rows = [];
+  let header = null;
+  for (i = i + 1; i < lines.length; i++){
+    const l = lines[i];
+    if (!l || l.startsWith("!series_matrix_table_end")) break;
+    const p = l.split("\t");
+    if (!header){ header = p.map(x => x.replace(/^"|"$/g, "")); continue; }
+    ids.push(p[0].replace(/^"|"$/g, ""));
+    const v = new Float32Array(p.length - 1);
+    for (let k = 1; k < p.length; k++){ const x = parseFloat(p[k]); v[k - 1] = Number.isFinite(x) ? x : NaN; }
+    rows.push(v);
+  }
+  const col = header ? header.slice(1) : [];
+  return { file, gpl, samples, ids, rows, col };
+}
+
+async function anPreparePlatform(){
+  const st = AN.st, P = st.platforms[st.pi];
+  P.kind = P.rows.length >= 100 ? "array" : null;
+  if (!P.kind){
+    anMsg("series matrix에 발현값이 없어 NCBI가 만든 RNA-seq count 표를 찾는 중…");
+    try {
+      const raw = await findNcbiCounts(st.acc);
+      if (raw){
+        anMsg("NCBI RNA-seq raw count 표 받는 중…");
+        const t = await getText(raw.url, true);
+        const L = t.split(/\r?\n/), head = L[0].split("\t");
+        P.col = head.slice(1); P.ids = []; P.rows = [];
+        for (let i = 1; i < L.length; i++){ if (!L[i]) continue; const p = L[i].split("\t"); P.ids.push(p[0]); const v = new Float32Array(p.length - 1); for (let k = 1; k < p.length; k++) v[k - 1] = +p[k]; P.rows.push(v); }
+        P.kind = "counts"; P.countsFile = raw.file;
+        let annFile = null;
+        try { const al = await getText("https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/annot/", false); annFile = [...al.matchAll(/href="([^"]+\.annot\.tsv\.gz)"/g)].map(m => m[1]).find(f => raw.genome && f.includes(raw.genome)) || null; } catch(e){}
+        if (annFile){
+          anMsg("유전자 이름 표 받는 중…");
+          try {
+            const a = (await getText("https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/annot/" + annFile, true)).split(/\r?\n/), h = a[0].split("\t"), si = h.findIndex(x => /^symbol$/i.test(x));
+            P.sym = {}; for (let i = 1; i < a.length; i++){ const p = a[i].split("\t"); if (p[0]) P.sym[p[0]] = p[si] || p[0]; }
+          } catch(e){ P.sym = null; }
+        }
+      }
+    } catch(e){ P.loadErr = e.message; }
+  }
+  if (!P.kind && !P.supplTried){
+    P.supplTried = true;
+    try { await useSuppl(P); } catch(e){ P.loadErr = e.message; availSet(st.acc, { k: "no", t: "열어 보니 플롯에 쓸 표를 만들지 못했습니다. " + e.message }); }
+  }
+  anGroupsInit();
+}
+
+/* ---------- 목록에서 미리 보는 플롯 가능 여부 ---------- */
+const AVAIL = (() => { try { const o = JSON.parse(store.get("geoqc.avail") || "{}"), now = Date.now(); for (const k in o) if (now - o[k].ts > 14 * 864e5) delete o[k]; return o; } catch(e){ return {}; } })();
+const AV_LABEL = { ok: "플롯 가능", try: "보충 파일로 시도", no: "플롯 불가", wait: "자료 확인 중…" };
+const isExpr = t => /(Expression|Non-coding RNA) profiling/i.test(t || "");
+function availOf(s){
+  if (!isExpr(s.gdstype)) return { k: "no", t: "유전자 발현 자료가 아닙니다(메틸화·ChIP·유전체 변이 등). 발현 비교 대상이 아니에요." };
+  return AVAIL[s.acc] || null;
+}
+function availBadge(s){
+  const a = availOf(s);
+  if (!a) return `<b class="wait">${AV_LABEL.wait}</b>`;
+  return `<b class="${a.k}" title="${esc(a.t)}">${AV_LABEL[a.k]}</b>`;
+}
+function availSet(acc, a){
+  AVAIL[acc] = { ...a, ts: Date.now() }; store.set("geoqc.avail", JSON.stringify(AVAIL));
+  const s = Object.values(DATA.studies).find(x => x.acc === acc);
+  if (s) document.querySelectorAll(`[data-av="${CSS.escape(acc)}"]`).forEach(x => x.innerHTML = availBadge(s));
+}
+let availRunning = false;
+async function availProbeVisible(){
+  if (availRunning) return;
+  availRunning = true;
+  try {
+    for (;;){
+      const els = [...document.querySelectorAll("[data-av]")].filter(el => el.querySelector("b.wait"));
+      if (!els.length) break;
+      await Promise.all(els.slice(0, 3).map(async el => {
+        const acc = el.dataset.av;
+        const s = Object.values(DATA.studies).find(x => x.acc === acc) || { acc, gdstype: "" };
+        let a;
+        try { a = await availProbe(s); } catch(e){ a = { k: "wait", t: "", fail: true }; }
+        if (a.fail){ el.innerHTML = `<b class="no" title="확인하지 못했습니다: 로컬 서버 연결을 확인하세요">확인 실패</b>`; return; }
+        AVAIL[acc] = { ...a, ts: Date.now() };
+        store.set("geoqc.avail", JSON.stringify(AVAIL));
+        document.querySelectorAll(`[data-av="${CSS.escape(acc)}"]`).forEach(x => x.innerHTML = availBadge(s));
+      }));
+    }
+  } finally { availRunning = false; }
+}
+function supplVerdict(files){
+  const names = files.map(f => f.name);
+  const tab = files.filter(f => /\.(csv|tsv|txt|tab)(\.gz)?$/i.test(f.name) && !/readme|md5|filelist/i.test(f.name) && f.size < 300e6);
+  const raw = files.find(f => /_RAW\.tar$/i.test(f.name));
+  if (tab.length) return { k: "try", t: `GEO 표준 발현 표가 없어 저자 보충 표(${tab.slice(0, 2).map(f => f.name).join(", ")}${tab.length > 2 ? " 등" : ""})를 읽습니다. 표의 열을 샘플과 맞출 수 있어야 플롯이 그려져요.` };
+  if (raw && raw.size < 400e6) return { k: "try", t: `샘플별 파일 묶음(${raw.name})을 받아 GSM 번호로 샘플을 맞춥니다. 파일 형식에 따라 안 될 수 있어요.` };
+  if (raw) return { k: "no", t: `샘플별 파일 묶음(${raw.name})이 너무 커서(${Math.round(raw.size / 1e6)}MB) 브라우저에서 읽지 않습니다.` };
+  if (names.some(n => /\.xlsx?(\.gz)?$/i.test(n))) return { k: "no", t: "저자 보충 파일이 엑셀(xlsx)뿐이라 읽지 못합니다." };
+  if (names.some(n => /\.(h5|h5ad|rds|rda|rdata|mtx|loom)(\.gz)?$/i.test(n))) return { k: "no", t: "단일세포 등 특수 형식(h5·rds·mtx)만 있어 읽지 못합니다." };
+  return { k: "no", t: names.length ? `읽을 수 있는 발현 표가 없습니다(보충 파일: ${names.slice(0, 3).join(", ")}).` : "GEO에 표준 발현 표도, 저자 보충 파일도 없습니다." };
+}
+async function listSuppl(acc){
+  const dir = `https://ftp.ncbi.nlm.nih.gov/geo/series/${nnn(acc)}/${acc}/suppl/`;
+  let listing = "";
+  try { listing = await getText(dir, false); } catch(e){ if (e.status !== 404) throw e; }
+  return { dir, files: [...listing.matchAll(/<a href="([^"\/?]+)">[^<]*<\/a>\s+\S+\s+\S+\s+([\d.]+)([KMG]?)/g)].map(m => ({ name: m[1], size: +m[2] * (SIZE_U[m[3]] || 1) })) };
+}
+async function availProbe(s){
+  const acc = s.acc, hts = /high throughput sequencing/i.test(s.gdstype), arr = /(Expression|Non-coding RNA) profiling by array/i.test(s.gdstype);
+  let mtx = "";
+  try { mtx = await getText(`https://ftp.ncbi.nlm.nih.gov/geo/series/${nnn(acc)}/${acc}/matrix/`, false); } catch(e){ if (e.status !== 404) throw e; }
+  const hasM = /_series_matrix\.txt\.gz/.test(mtx);
+  if (arr && !hts && hasM) return { k: "ok", t: "GEO 표준 파일(series matrix)에 제출자가 올린 발현값이 있습니다." };
+  if (hts){
+    if (await findNcbiCounts(acc)) return { k: "ok", t: "NCBI가 다시 정렬해 만든 RNA-seq count 표가 있습니다." };
+  }
+  const v = supplVerdict((await listSuppl(acc)).files);
+  if (!hasM && v.k !== "no") v.t = "GEO 표준 파일(series matrix)이 아직 없습니다. " + v.t;
+  if (hts && v.k !== "ok") v.t = "NCBI count 표는 사람 RNA-seq 위주로만 만들어져 이 연구에는 없습니다. " + v.t;
+  return v;
+}
+
+/* ---------- series matrix가 없을 때: 샘플 정보 + 저자 보충 파일 ---------- */
+async function anLoadNoMatrix(){
+  const st = AN.st, acc = st.acc;
+  st.noMatrix = true;
+  anMsg("GEO가 만든 series matrix가 없어(새로 공개됐거나 GEO가 만들지 않는 자료형) 샘플 정보를 따로 받는 중…");
+  const txt = await getText(`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${encodeURIComponent(acc)}&targ=gsm&form=text&view=brief`, false);
+  const samples = parseSoftSamples(txt);
+  if (!samples.length) throw new Error("GEO에서 이 연구의 샘플 정보를 받지 못했습니다.");
+  const byGpl = {};
+  samples.forEach(s => (byGpl[s.gpl || "?"] ||= []).push(s));
+  st.platforms = Object.entries(byGpl).map(([gpl, ss]) => ({ file: null, gpl, samples: ss, ids: [], rows: [], col: [] }));
+  st.pi = st.platforms.reduce((b, p, i) => p.samples.length > st.platforms[b].samples.length ? i : b, 0);
+  await anPreparePlatform();
+}
+function parseSoftSamples(txt){
+  const out = []; let cur = null;
+  txt.split(/\r?\n/).forEach(l => {
+    if (l.startsWith("^SAMPLE")){ cur = { gsm: l.split("=")[1].trim(), title: "", source: "", desc: "", chars: {}, organism: "", gpl: "", extra: {} }; out.push(cur); return; }
+    if (!cur || !l.startsWith("!Sample_")) return;
+    const j = l.indexOf("="); if (j < 0) return;
+    const key = l.slice(8, j).trim(), val = l.slice(j + 1).trim();
+    if (key === "title") cur.title = val;
+    else if (key === "source_name_ch1") cur.source = cur.source ? cur.source + " | " + val : val;
+    else if (key === "description") cur.desc = cur.desc ? cur.desc + " | " + val : val;
+    else if (key === "organism_ch1") cur.organism = val;
+    else if (key === "platform_id") cur.gpl = val;
+    else if (key === "characteristics_ch1"){
+      const k = val.indexOf(":");
+      let ck = k > 0 ? val.slice(0, k).trim().toLowerCase() : "특성";
+      const cv = k > 0 ? val.slice(k + 1).trim() : val;
+      while (ck in cur.chars) ck += "*";
+      cur.chars[ck] = cv;
+    } else if (/^(supplementary_file|relation|library_|instrument_model|data_processing)/.test(key)) (cur.extra[key] ||= []).push(val);
+  });
+  return out;
+}
+const SIZE_U = { K: 1e3, M: 1e6, G: 1e9 };
+async function useSuppl(P){
+  const st = AN.st, acc = st.acc;
+  anMsg("저자가 올린 보충 파일 목록을 확인하는 중…");
+  const { dir, files } = await listSuppl(acc);
+  if (!files.length) throw new Error("저자 보충 파일도 없습니다.");
+  P.supplAll = files.map(f => f.name);
+  const tab = files.filter(f => /\.(csv|tsv|txt|tab)(\.gz)?$/i.test(f.name) && !/readme|md5|filelist/i.test(f.name) && f.size < 300e6);
+  const raw = files.find(f => /_RAW\.tar$/i.test(f.name) && f.size < 400e6);
+  if (!tab.length && !raw) throw new Error(supplVerdict(files).t);
+  const pref = n => (/count/i.test(n) ? 0 : /express|quant|matrix|norm|tpm|fpkm|cpm|rpm|abundance/i.test(n) ? 1 : 2);
+  tab.sort((a, b) => pref(a.name) - pref(b.name) || a.size - b.size);
+  let best = null; const tried = [];
+  for (const f of tab.slice(0, 3)){
+    anMsg(`보충 파일 받는 중 · ${f.name}${f.size > 30e6 ? " · 큰 파일이라 시간이 걸릴 수 있어요" : ""}`);
+    try {
+      const t = parseSupplTable(await getText(dir + f.name, /\.gz$/i.test(f.name)), P.samples);
+      t.file = f.name; tried.push(`${f.name}: 샘플 ${t.nMap}개 연결`);
+      if (!best || t.nMap > best.nMap || (t.nMap === best.nMap && t.kind === "counts" && best.kind !== "counts")) best = t;
+    } catch(e){ tried.push(`${f.name}: ${e.message}`); }
+  }
+  if ((!best || best.nMap < 4) && raw){
+    anMsg(`샘플별 파일 묶음 받는 중 · ${raw.name} (${Math.round(raw.size / 1e6)}MB) · 큰 파일은 몇 분 걸릴 수 있어요`);
+    try {
+      const t = await parseRawTar(await getBuf(dir + raw.name), P.samples);
+      t.file = raw.name; tried.push(`${raw.name}: 샘플 ${t.nMap}개 연결${t.note ? " · " + t.note : ""}`);
+      if (!best || t.nMap > best.nMap) best = t;
+    } catch(e){ tried.push(`${raw.name}: ${e.message}`); }
+  }
+  P.supplTried = tried;
+  if (!best || best.nMap < 4) throw new Error(`보충 파일의 열 이름을 GEO 샘플(GSM 번호·제목·라이브러리 이름)과 연결하지 못했습니다. 열 순서만으로 추측하지는 않았어요. (${tried.join(" / ")})`);
+  Object.assign(P, { ids: best.ids, rows: best.rows, col: best.col, kind: best.kind, colMap: best.map, supplFile: best.file, sym: best.sym });
+  availSet(st.acc, { k: "ok", t: `저자 보충 파일(${best.file})을 열어 샘플 ${best.nMap}개와 연결했습니다.` });
+}
+async function getBuf(url){
+  const r = await geoFetch(url);
+  if (!r.ok){ const e = new Error(httpMsg(r.status)); e.status = r.status; throw e; }
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function gunzipIf(buf){
+  if (buf[0] === 0x1f && buf[1] === 0x8b) return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return new TextDecoder().decode(buf);
+}
+// GEO RAW.tar: 샘플마다 GSM 번호로 시작하는 파일이 들어 있음 → 파일 이름의 GSM으로 샘플을 확정
+async function parseRawTar(buf, samples){
+  const td = new TextDecoder(), members = [];
+  for (let off = 0; off + 512 <= buf.length;){
+    const h = buf.subarray(off, off + 512);
+    if (h.every(x => x === 0)) break;
+    const name = td.decode(h.subarray(0, 100)).replace(/\0.*$/s, ""), prefix = td.decode(h.subarray(345, 500)).replace(/\0.*$/s, "");
+    const size = parseInt(td.decode(h.subarray(124, 136)).replace(/\0.*$/s, "").trim(), 8) || 0, type = String.fromCharCode(h[156]);
+    if ((type === "0" || type === "\0") && size) members.push({ name: (prefix ? prefix + "/" : "") + name, data: buf.subarray(off + 512, off + 512 + size) });
+    off += 512 + Math.ceil(size / 512) * 512;
+  }
+  if (!members.length) throw new Error("묶음 안에 파일이 없습니다");
+  if (members.some(m => /(barcodes|features)\.tsv|\.(mtx|h5|h5ad|loom|rds)(\.gz)?$/i.test(m.name))) throw new Error("단일세포 등 특수 형식(h5·mtx·rds)이라 읽지 않습니다");
+  const gsmSet = new Set(samples.map(s => s.gsm)), bySample = {};
+  members.forEach(m => { const g = (m.name.match(/GSM\d+/) || [])[0]; if (g && gsmSet.has(g) && /\.(txt|tsv|csv|tab|counts?|out|results?|tabular)(\.gz)?$/i.test(m.name)) (bySample[g] ||= []).push(m); });
+  const pick = list => list.length === 1 ? list[0] : (list.filter(m => /count/i.test(m.name)).length === 1 ? list.find(m => /count/i.test(m.name)) : list.filter(m => /gene/i.test(m.name) && !/isoform|transcript/i.test(m.name)).length === 1 ? list.find(m => /gene/i.test(m.name) && !/isoform|transcript/i.test(m.name)) : null);
+  const ambiguous = [], idx = new Map(), cols = [], map = {}, colVals = [];
+  let colName = "", allInt = true, allNonNeg = true;
+  for (const g of Object.keys(bySample)){
+    const m = pick(bySample[g]); if (!m){ ambiguous.push(g); continue; }
+    const L = (await gunzipIf(m.data)).split(/\r?\n/).filter(l => l && !l.startsWith("#") && !l.startsWith("__"));
+    if (L.length < 20) continue;
+    const sep = ["\t", ",", ";"].reduce((b, d) => L[0].split(d).length > L[0].split(b).length ? d : b, "\t");
+    const sp = l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ""));
+    let head = sp(L[0]), start = 1;
+    if (head.slice(1).some(x => Number.isFinite(+x) && x !== "")) { head = head.map((_, i) => i ? "값" + i : "id"); start = 0; }
+    const pr = L.slice(start, start + 100).map(sp);
+    const numC = head.map((_, c) => c > 0 && pr.every(r => r[c] !== undefined && Number.isFinite(+r[c])));
+    let c = head.findIndex((h, i) => numC[i] && /(^|[:_ .-])(expected_count|numreads|counts?|read_?counts?|raw_?counts?)$/i.test(h));
+    if (c < 0) c = head.findIndex((h, i) => numC[i] && /(^|[:_ .-])(tpm|fpkm|rpkm|cpm)$/i.test(h));
+    if (c < 0 || !numC[c]) { const nc = numC.map((x, i) => x ? i : -1).filter(i => i > 0); if (nc.length === 1 || (nc.length > 1 && /length|start|end|chr/i.test(head.join(" ")))) c = nc[nc.length - 1]; }
+    if (c < 0 || !numC[c]) { ambiguous.push(g); continue; }
+    colName = colName || head[c];
+    const vals = new Map();
+    for (let i = start; i < L.length; i++){ const p = sp(L[i]); const x = parseFloat(p[c]); if (!p[0] || !Number.isFinite(x)) continue; vals.set(p[0], x); if (x < 0) allNonNeg = false; if (allInt && x !== Math.round(x)) allInt = false; }
+    cols.push(g); map[g] = { col: m.name.replace(/^.*\//, ""), how: "파일 이름의 GSM 번호" }; colVals.push(vals);
+    vals.forEach((_, id) => { if (!idx.has(id)) idx.set(id, idx.size); });
+  }
+  const ids = [...idx.keys()], rows = ids.map(() => new Float32Array(cols.length).fill(NaN));
+  colVals.forEach((vals, k) => vals.forEach((x, id) => rows[idx.get(id)][k] = x));
+  // 한 샘플에만 있는 유전자는 그 외 샘플에서 0으로 볼 수 없으므로 결측으로 둔다
+  let sym = null;
+  if (!ids.slice(0, 50).every(x => /^\d+$/.test(x))){ sym = {}; ids.forEach(x => sym[x] = x); }
+  return { ids, rows, col: cols, map, nMap: cols.length, kind: (allInt || /expected_count|numreads/i.test(colName)) && allNonNeg ? "counts" : "norm", sym, note: `값 열: ${colName}${ambiguous.length ? `, 파일이 여러 개라 고르지 못한 샘플 ${ambiguous.length}개` : ""}` };
+}
+function parseSupplTable(txt, samples){
+  const L = txt.split(/\r?\n/).filter(l => l && !l.startsWith("#"));
+  if (L.length < 20) throw new Error("행이 너무 적습니다");
+  const first = L[0], sep = ["\t", ",", ";"].reduce((b, d) => first.split(d).length > first.split(b).length ? d : b, "\t");
+  const split = l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ""));
+  let head = split(L[0]);
+  const w = split(L[1]).length;
+  if (w === head.length + 1) head = ["id", ...head];
+  const probe = L.slice(1, 201).map(split);
+  const isNum = x => x === "" || /^(na|nan|null)$/i.test(x) || Number.isFinite(+x);
+  const numCol = head.map((_, c) => c > 0 && probe.filter(r => isNum(r[c] ?? "")).length >= probe.length * 0.95);
+  // 샘플 열 연결: 정확히 같은 이름 → 표기만 다른 이름(대소문자·기호·경로·확장자·FPKM 같은 꼬리) 순서로, 한 샘플에만 해당하는 값일 때만 연결
+  const exact = x => String(x || "").trim().toLowerCase();
+  const loose = x => { let t = String(x || "").trim().replace(/^.*[\/\\]/, ""); for (let k = 0; k < 3; k++) t = t.replace(/\.(bam|sam|sorted|dedup|txt|tsv|csv|gz|counts?|tab|out|genes?|results?)$/i, ""); t = t.replace(/[-_. ]?(fpkm|tpm|rpkm|cpm|rpm|counts?|readcounts?|reads|raw|norm(alized)?|expression)$/i, ""); return t.toLowerCase().replace(/[^a-z0-9]/g, ""); };
+  const keys = samples.map(s => {
+    const k = [["GSM 번호", s.gsm, 1], ["샘플 제목", s.title, 1]];
+    const descParts = s.desc.split("|").map(x => x.trim()).filter(Boolean);
+    descParts.forEach(d => {
+      const cn = d.match(/column(?: name)?[^:]*:\s*(.+)$/i); if (cn) k.push(["설명에 적힌 열 이름", cn[1], 1]);
+      const lib = d.match(/library name:\s*(.+)$/i); if (lib) k.push(["라이브러리 이름", lib[1], 1]);
+    });
+    (s.extra?.library_name || []).forEach(v => k.push(["라이브러리 이름", v, 1]));
+    Object.entries(s.chars).forEach(([ck, cv]) => k.push([`특성 ${ck.replace(/\*+$/, "")}`, cv, 2]));
+    descParts.forEach(d => k.push(["샘플 설명", d.replace(/^[^:]{1,40}:\s*/, ""), 2]));
+    s.title.split(/[,;]\s*|\s+/).filter(t => t.length >= 2).forEach(t => k.push(["샘플 제목의 일부", t, 3]));
+    return k;
+  });
+  const passes = [[exact, 1], [loose, 1], [exact, 2], [loose, 2], [exact, 3], [loose, 3]];
+  const map = {}, used = new Set(), col = head.slice(1);
+  passes.forEach(([fn, tier]) => {
+    const owner = {};
+    keys.forEach((k, si) => k.forEach(([how, v, tr]) => { if (tr !== tier) return; const n = fn(v); if (!n) return; (owner[n] ||= new Map()).has(si) || owner[n].set(si, how); }));
+    head.forEach((h, c) => {
+      if (!numCol[c] || used.has(c)) return;
+      const tries = [fn(h)]; if (fn === loose && /^x\d/.test(tries[0])) tries.push(tries[0].slice(1));
+      if (fn === exact && tier === 1){ const g = samples.findIndex(s => new RegExp(s.gsm.toLowerCase() + "(?!\\d)").test(tries[0])); if (g >= 0 && !map[samples[g].gsm]){ used.add(c); map[samples[g].gsm] = { col: h, how: "GSM 번호" }; col[c - 1] = samples[g].gsm; return; } }
+      for (const t of tries){
+        const o = t && owner[t]; if (!o || o.size !== 1) continue;
+        const [si, how] = [...o.entries()][0];
+        if (map[samples[si].gsm]) continue;
+        used.add(c); map[samples[si].gsm] = { col: h, how: fn === loose ? how + "(표기 차이 무시)" : how }; col[c - 1] = samples[si].gsm; return;
+      }
+    });
+  });
+  const cols = [...used].sort((a, b) => a - b);
+  const ids = [], rows = [];
+  let allInt = true, allNonNeg = true;
+  for (let i = 1; i < L.length; i++){
+    const p = split(L[i]); if (!p[0]) continue;
+    ids.push(p[0]);
+    const v = new Float32Array(head.length - 1).fill(NaN);
+    cols.forEach(c => { const x = parseFloat(p[c]); if (Number.isFinite(x)){ v[c - 1] = x; if (x < 0) allNonNeg = false; if (allInt && x !== Math.round(x)) allInt = false; } });
+    rows.push(v);
+  }
+  // 유전자 이름 열
+  const symC = head.findIndex((h, c) => c > 0 && !numCol[c] && /^(gene[_ .]?)?(symbol|name)$|^gene$/i.test(h));
+  let sym = null;
+  if (symC > 0){ sym = {}; for (let i = 1; i < L.length; i++){ const p = split(L[i]); if (p[0]) sym[p[0]] = p[symC] || p[0]; } }
+  else if (!ids.slice(0, 50).every(x => /^\d+$/.test(x))){ sym = {}; ids.forEach(x => sym[x] = x); }
+  return { ids, rows, col, map, nMap: cols.length, kind: allInt && allNonNeg ? "counts" : "norm", sym, idName: head[0] };
+}
+
+/* ---------- 2. young / old 판정 ---------- */
+const UNIT_MO = { y: 12, m: 1, w: 12 / 52.18, d: 1 / 30.44 };
+function unitOf(s){
+  s = (s || "").toLowerCase();
+  if (/\b(years?|yrs?|y\.?o\.?|yo|y)\b|세/.test(s)) return "y";
+  if (/\b(months?|mos?|mo|m)\b|개월/.test(s)) return "m";
+  if (/\b(weeks?|wks?|wk|w)\b|주/.test(s)) return "w";
+  if (/\b(days?|d)\b|일/.test(s)) return "d";
+  return null;
+}
+function species(st){ const t = st.taxon.toLowerCase(); return /homo sapiens/.test(t) ? "human" : /rattus/.test(t) ? "rat" : /mus musculus/.test(t) ? "mouse" : "other"; }
+function parseAge(val, key, sp){
+  const v = String(val || "").toLowerCase();
+  const m = v.match(/(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*([a-z가-힣.]*)/);
+  if (!m) return null;
+  const n = m[2] ? (+m[1] + +m[2]) / 2 : +m[1];
+  let u = unitOf(m[3]) || unitOf(key), assumed = false;
+  if (!u){ assumed = true; u = sp === "human" ? "y" : "m"; }
+  return { mo: n * UNIT_MO[u], raw: val, u, assumed, n };
+}
+const KW_OLD = /\b(old|older|oldest|aged|elderly|geriatric|senior|late[- ]?life|aging|ageing)\b/;
+const KW_YOUNG = /\b(young|younger|youth|juvenile|adolescent|yng)\b/;
+const KW_MID = /\b(middle|mid[- ]?age[d]?|adult|mature)\b/;
+function kwClass(v){
+  const s = String(v || "").toLowerCase().replace(/\d+\s*[- ]?(year|month|week|day)s?[- ]old/g, "");
+  const o = KW_OLD.test(s), y = KW_YOUNG.test(s), m = KW_MID.test(s);
+  if (o && !y) return "old"; if (y && !o) return "young"; if (m && !o && !y) return "mid"; return null;
+}
+function fieldsOf(P){
+  const F = [];
+  const keys = [...new Set(P.samples.flatMap(s => Object.keys(s.chars)))];
+  keys.forEach(k => F.push({ id: "c:" + k, name: k, get: s => s.chars[k] ?? "" }));
+  const TA = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)\s*[-_ ]?(months?|mos?|mo|m|weeks?|wks?|wk|w|years?|yrs?|yr|y|days?|d)(?:[-_ ]?old)?(?![a-z])/i;
+  const ta = P.samples.map(s => (String(s.title || "").match(TA) || [])[0]);
+  if (ta.filter(Boolean).length >= P.samples.length * 0.5 && new Set(ta.filter(Boolean).map(x => x.replace(/[^0-9a-z.]/gi, "").toLowerCase())).size >= 2)
+    F.push({ id: "tage", name: "샘플 제목 속 나이", get: s => ((String(s.title || "").match(TA) || [])[0] || "").replace(/^[^0-9]+/, "").trim() });
+  F.push({ id: "title", name: "샘플 제목", get: s => s.title });
+  F.push({ id: "source", name: "source name", get: s => s.source });
+  F.push({ id: "desc", name: "description", get: s => s.desc });
+  return F;
+}
+// 값 안에 단위까지 적힌 나이(예: "24 months old")만 인정
+function explicitAge(v, sp){ v = String(v || "");
+  // 처리 기간("treatment for 8 days", "6 weeks of diet")은 나이가 아님: 일·주 단위는 "old"/"age"가 함께 있을 때만 인정
+  const ok = /\d/.test(v) && (/\bold\b|\bage[ds]?\b|세|개월|주령/i.test(v) || (/(year|yr|month|mo\b)/i.test(v) && !/\b(for|after|post|treat|diet|exposure|duration|of)\b/i.test(v)));
+  const a = ok ? parseAge(v, "", sp) : null; return a && !a.assumed ? a : null; }
+function ageDefaults(sp){ return sp === "human" ? { yMax: 40, oMin: 60, unit: "y" } : { yMax: 6, oMin: 18, unit: "m" }; }
+
+function scoreFields(P, sp){
+  const n = P.samples.length, out = [];
+  fieldsOf(P).forEach(f => {
+    const vals = P.samples.map(f.get), distinct = [...new Set(vals)];
+    if (distinct.length < 2) return;
+    const ageKey = f.id === "tage" || /(^|\b|_)(age|ages|age group|agegroup|age_group|age at.*|donor age|chronological age)(\b|_|$|\s*\()/i.test(f.name) && !/stage|passage|percentage|dosage|storage|average/i.test(f.name);
+    const ages = vals.map(v => parseAge(v, f.name, sp));
+    const numOk = ages.filter(Boolean).length;
+    const kws = distinct.map(kwClass);
+    const hasY = kws.includes("young"), hasO = kws.includes("old"), hasM = kws.includes("mid");
+    let score = 0, mode = null;
+    if (ageKey && numOk >= n * 0.8 && new Set(ages.filter(Boolean).map(a => a.mo)).size >= 2){ score = 5; mode = "num"; }
+    else if (hasO && (hasY || hasM)){ score = ageKey ? 5 : (f.id.startsWith("c:") ? 4 : 2); mode = "kw"; }
+    else if (f.id.startsWith("c:") && new Set(distinct.map(v => explicitAge(v, sp)).filter(Boolean).map(a => a.mo)).size >= 2){ score = 4; mode = "kw"; }
+    else if (/time ?point|stage|timepoint/i.test(f.name) && numOk >= n * 0.8 && distinct.length <= 8 && /month|week|year|day/i.test(distinct.join(" "))){ score = 3; mode = "num"; }
+    if (score) out.push({ f, score, mode });
+  });
+  return out.sort((a, b) => b.score - a.score);
+}
+
+function anGroupsInit(){
+  const st = AN.st, P = st.platforms[st.pi], sp = species(st);
+  st.sp = sp;
+  const cands = scoreFields(P, sp);
+  st.cands = cands;
+  st.field = cands[0] ? cands[0].f.id : null;
+  st.mode = cands[0] ? cands[0].mode : null;
+  st.autoOther = false;
+  if (!st.field){
+    const n = P.samples.length, pref = /treat|condition|genotype|group|disease|diet|agent|status|strain|cell type|tissue|time|stage|sex|gender/i;
+    const other = fieldsOf(P).filter(f => f.id.startsWith("c:")).map(f => { const c = {}; P.samples.forEach(s => { const v = f.get(s); c[v] = (c[v] || 0) + 1; }); const k = Object.keys(c); return { f, k: k.length, ok: k.length >= 2 && k.length <= 8 && Object.values(c).filter(x => x >= 2).length >= 2 && k.length < n }; })
+      .filter(o => o.ok).sort((a, b) => (pref.test(b.f.name) - pref.test(a.f.name)) || a.k - b.k);
+    if (other.length){ st.field = other[0].f.id; st.mode = "kw"; st.autoOther = true; }
+  }
+  st.override = {}; st.drop = {};
+  st.th = ageDefaults(sp);
+  st.vmap = null;
+  anSetupField();
+  anRenderGroups();
+}
+function curField(){ const st = AN.st; return fieldsOf(st.platforms[st.pi]).find(f => f.id === st.field) || null; }
+function anSetupField(){
+  const st = AN.st, P = st.platforms[st.pi], f = curField();
+  st.vmap = {}; st.numMode = null; st.ageInValues = false;
+  if (!f) return;
+  const vals = P.samples.map(f.get);
+  if (st.mode === "num"){
+    const ages = vals.map(v => parseAge(v, f.name, st.sp));
+    const distinct = [...new Set(ages.filter(Boolean).map(a => +a.mo.toFixed(4)))].sort((a, b) => a - b);
+    st.ageDistinct = distinct;
+    st.numMode = distinct.length <= 6 ? "extreme" : "cut";
+    if (st.numMode === "extreme"){
+      distinct.forEach((mo, i) => st.vmap[mo] = i === 0 ? "young" : i === distinct.length - 1 ? "old" : "excl");
+    }
+  } else {
+    const distinct = [...new Set(vals)];
+    const cls = Object.fromEntries(distinct.map(v => [v, kwClass(v)]));
+    const hasYoung = Object.values(cls).includes("young");
+    distinct.forEach(v => { const c = cls[v]; st.vmap[v] = c === "old" ? "old" : c === "young" ? "young" : c === "mid" ? (hasYoung ? "excl" : "young") : "excl"; });
+    st.midAsYoung = !hasYoung && Object.values(cls).includes("mid");
+    if (!Object.values(st.vmap).some(g => g !== "excl")){
+      const ag = distinct.map(v => [v, explicitAge(v, st.sp)]).filter(x => x[1]).sort((a, b) => a[1].mo - b[1].mo);
+      if (ag.length >= 2 && ag[0][1].mo < ag[ag.length - 1][1].mo){ st.vmap[ag[0][0]] = "young"; st.vmap[ag[ag.length - 1][0]] = "old"; st.ageInValues = true; return; }
+    }
+    st.ageInValues = false;
+    if (!Object.values(st.vmap).some(g => g !== "excl")){
+      const cnt = {}; vals.forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+      const ctl = /\b(control|ctrl|con|wt|wild[- ]?type|none|vehicle|sham|pbs|saline|untreated|normal|healthy|mock|baseline|chow|nt)\b|^(ctrl|con|wt)/i;
+      const order = distinct.filter(v => cnt[v] >= 2).sort((a, b) => (ctl.test(b) - ctl.test(a)) || cnt[b] - cnt[a]);
+      if (order.length >= 2){ st.vmap[order[0]] = "young"; st.vmap[order[1]] = "old"; }
+    }
+  }
+}
+function unitLabel(u){ return { y: "세", m: "개월", w: "주", d: "일" }[u]; }
+function fmtAge(mo, u){ const x = mo / UNIT_MO[u]; return (Math.round(x * 10) / 10) + unitLabel(u); }
+
+function autoGroup(s){
+  const st = AN.st, f = curField();
+  if (!f) return { g: "excl", why: "그룹을 나눌 정보를 고르지 않음" };
+  const v = f.get(s);
+  if (st.mode === "num"){
+    const a = parseAge(v, f.name, st.sp);
+    if (!a) return { g: "excl", why: `${f.name} 값에서 나이를 읽지 못함` };
+    const tm = (s.title || "").match(/age[_\s:=-]*(\d+(?:\.\d+)?)/i);
+    const shown = `${f.name}: ${v}${a.assumed ? ` (단위 미표기 → ${unitLabel(a.u)}로 가정)` : ""}${tm && +tm[1] !== a.n ? ` ⚠ 샘플 제목에는 나이 ${tm[1]}로 적혀 있음` : ""}`;
+    if (st.numMode === "extreme"){
+      const g = st.vmap[+a.mo.toFixed(4)] || "excl";
+      const d = st.ageDistinct, u = st.th.unit;
+      return { g, why: `${shown} → ${g === "young" ? `가장 어린 나이(${fmtAge(d[0], u)})` : g === "old" ? `가장 많은 나이(${fmtAge(d[d.length - 1], u)})` : "중간 나이라 제외"}` };
+    }
+    const u = st.th.unit, x = a.mo / UNIT_MO[u];
+    const g = x <= st.th.yMax ? "young" : x >= st.th.oMin ? "old" : "excl";
+    return { g, why: `${shown} → ${fmtAge(a.mo, u)}, 나눔 기준: 기준군 ≤ ${st.th.yMax}${unitLabel(u)} / 비교군 ≥ ${st.th.oMin}${unitLabel(u)}${g === "excl" ? " 사이라 제외" : ""}` };
+  }
+  const g = st.vmap[v] || "excl";
+  return { g, why: `${f.name}: "${v}" → ${SLOT(g)}${g === "young" && st.midAsYoung ? " (young 표기가 없어 adult/middle을 기준군으로 사용)" : ""}` };
+}
+const LB = g => g === "young" ? AN.st.labY : g === "old" ? AN.st.labO : "제외";
+const SLOT = g => g === "young" ? "기준군" : g === "old" ? "비교군" : "제외";
+// 그룹 이름: 데이터셋에 적힌 값 그대로 (나이 기준 나누기는 기준식으로)
+function grpLabels(G, f){
+  const st = AN.st, cut = (t, n = 48) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+  const lab = g => {
+    const xs = G.filter(x => x.g === g);
+    if (!xs.length) return g === "young" ? "기준군" : "비교군";
+    if (f && st.mode === "num" && st.numMode === "cut") return g === "young" ? `${f.name} ≤ ${st.th.yMax}${unitLabel(st.th.unit)}` : `${f.name} ≥ ${st.th.oMin}${unitLabel(st.th.unit)}`;
+    const vals = [...new Set(xs.map(x => f ? (f.get(x.s) || "(빈 값)") : x.s.title))];
+    if (!f && vals.length > 2) return g === "young" ? "기준군" : "비교군";
+    return cut(vals.length > 3 ? vals.slice(0, 2).join(" + ") + ` 외 ${vals.length - 2}` : vals.join(" + "));
+  };
+  st.labY = lab("young"); st.labO = lab("old");
+  if (st.labY === st.labO){ st.labY += " (기준군)"; st.labO += " (비교군)"; }
+}
+function finalGroups(){
+  const st = AN.st, P = st.platforms[st.pi], F = fieldsOf(P);
+  return P.samples.map(s => {
+    const a = autoGroup(s);
+    const dropF = F.find(f => f.id !== st.field && st.drop[f.id] && st.drop[f.id].has(f.get(s)));
+    let g = a.g, why = a.why, src = "자동";
+    if (dropF && g !== "excl"){ g = "excl"; why += ` · ${dropF.name}="${dropF.get(s)}" 조건으로 제외`; src = "조건"; }
+    if (st.override[s.gsm]){ g = st.override[s.gsm]; src = "직접 지정"; }
+    if (P.colMap && !P.colMap[s.gsm]){ g = "excl"; why = "보충 표에 이 샘플의 열이 없어 제외 · " + why; src = "자료 없음"; }
+    return { s, g, why, src };
+  });
+}
+function confounders(G){
+  const st = AN.st, P = st.platforms[st.pi], F = fieldsOf(P).filter(f => f.id !== st.field && f.id.startsWith("c:"));
+  const inG = G.filter(x => x.g !== "excl"), warn = [], info = [];
+  F.forEach(f => {
+    const vals = inG.map(x => f.get(x.s)), distinct = [...new Set(vals)];
+    if (distinct.length < 2) return;
+    const idLike = /(patient|subject|donor|individual|animal|participant|volunteer|pair|\bid\b|[_ ]id$|id$)/i.test(f.name);
+    const by = g => { const c = {}; inG.filter(x => x.g === g).forEach(x => { const v = f.get(x.s); c[v] = (c[v] || 0) + 1; }); return c; };
+    const y = by("young"), o = by("old");
+    if (idLike){
+      const both = Object.keys(y).filter(k => o[k]);
+      if (both.length) warn.push({ f, txt: `같은 개체(${esc(f.name)})가 두 그룹 양쪽에 모두 있습니다 (${both.slice(0, 4).map(esc).join(", ")}${both.length > 4 ? " 등" : ""}). 반복 측정이라 독립 표본 비교가 맞지 않을 수 있어요.` });
+      const rep = {}; inG.forEach(x => { const v = f.get(x.s); rep[v] = (rep[v] || 0) + 1; });
+      const dup = Object.keys(rep).filter(k => rep[k] > 1);
+      if (dup.length && !both.length) warn.push({ f, txt: `같은 ${esc(f.name)}에서 나온 샘플이 여러 개 들어 있습니다 (${dup.slice(0, 4).map(k => `${esc(k)} ${rep[k]}개`).join(", ")}${dup.length > 4 ? " 등" : ""}). 한 개체를 여러 번 세면 차이가 부풀려질 수 있으니, 오른쪽에서 시점·처리 조건 하나만 남기세요.` });
+      return;
+    }
+    if (distinct.length === inG.length) return;
+    const ny = inG.filter(x => x.g === "young").length || 1, no_ = inG.filter(x => x.g === "old").length || 1;
+    const diff = distinct.some(v => Math.abs((y[v] || 0) / ny - (o[v] || 0) / no_) > 0.34);
+    const txt = `${esc(f.name)}: ${esc(AN.st.labY || "기준군")} ${Object.entries(y).map(([k, v]) => `${esc(k)} ${v}`).join(", ") || "없음"} / ${esc(AN.st.labO || "비교군")} ${Object.entries(o).map(([k, v]) => `${esc(k)} ${v}`).join(", ") || "없음"}`;
+    (diff ? warn : info).push({ f, txt: diff ? `그룹 사이에 다른 요인이 섞여 있습니다. ${txt}` : txt });
+  });
+  return { warn, info };
+}
+
+function anRenderGroups(){
+  anSteps(2);
+  const st = AN.st, P = st.platforms[st.pi], f = curField();
+  const G = finalGroups(), nY = G.filter(x => x.g === "young").length, nO = G.filter(x => x.g === "old").length;
+  grpLabels(G, f);
+  const cf = f ? confounders(G) : { warn: [], info: [] };
+  const conf = !f ? ["none", "판정 불가"] : (st.cands[0] && st.cands[0].score >= 4 && cf.warn.length === 0 && !G.some(x => /가정|⚠/.test(x.why)) ? ["high", "자동 판정 근거 명확"] : ["mid", "확인 필요"]);
+  const platSel = st.platforms.length > 1 ? `<label class="small">플랫폼 <select id="anPlat">${st.platforms.map((p, i) => `<option value="${i}" ${i === st.pi ? "selected" : ""}>${esc(p.gpl)} · 샘플 ${p.samples.length}개</option>`).join("")}</select></label>` : "";
+  const dataNote = P.supplFile ? `저자가 올린 보충 파일 <b>${esc(P.supplFile)}</b>의 ${P.kind === "counts" ? "정수 count 값" : "정규화된 값"} (${fmt(P.rows.length)}개 행, 샘플 ${Object.keys(P.colMap).length}/${P.samples.length}개 연결)`
+    : P.kind === "array" ? `제출자가 올린 처리값(series matrix, ${esc(P.gpl)}, ${fmt(P.rows.length)}개 프로브)` : P.kind === "counts" ? `NCBI가 다시 정렬해 만든 RNA-seq raw count (${fmt(P.rows.length)}개 유전자)` : null;
+  const howCnt = P.colMap ? Object.values(P.colMap).reduce((a, m) => (a[m.how] = (a[m.how] || 0) + 1, a), {}) : null;
+  const supplNote = P.supplFile ? `<div class="alert">${st.noMatrix ? "이 연구는 GEO가 만드는 표준 파일(series matrix)이 아직 없습니다. 최근 공개됐거나 GEO가 matrix를 만들지 않는 자료형(miRNA·비코딩 RNA 시퀀싱 등)일 때 이렇습니다. " : "GEO 표준 파일에 발현값이 없고 NCBI count 표도 없습니다. "}그래서 <b>저자가 직접 올린 보충 파일</b>을 읽었습니다. 표의 열 이름을 GEO 샘플과 하나씩 맞췄고(근거: ${Object.entries(howCnt).map(([h, n]) => `${esc(h)} ${n}개`).join(", ")}), 아래 표의 "표 열"에 샘플마다 적어 두었어요. 처리 방식은 저자마다 달라 GEO2R 결과와 같다고 볼 수는 없습니다.${P.kind === "norm" ? " 값이 이미 정규화돼 있어 추가 정규화는 하지 않습니다." : ""}</div>` : "";
+  const F = fieldsOf(P);
+  const ageF = F.find(x => /^c:(age|age group|donor age)\*?$/i.test(x.id)), ageVals = ageF ? [...new Set(P.samples.map(ageF.get))] : [];
+  const sameAge = ageVals.length === 1 && ageVals[0] ? ageVals[0] : "";
+  const fieldOpts = F.filter(x => new Set(P.samples.map(x.get)).size >= 2).map(x => { const c = st.cands.find(c => c.f.id === x.id); return `<option value="${esc(x.id)}" ${x.id === st.field ? "selected" : ""}>${esc(x.name)}${c ? " (나이 후보)" : ""}</option>`; }).join("");
+  let rule = "";
+  if (f && st.mode === "num" && st.numMode === "cut"){
+    rule = `<div class="ctrl">나이 기준: 기준군 ≤ <input type="number" id="anYmax" value="${st.th.yMax}" step="any"> ${unitLabel(st.th.unit)}, 비교군 ≥ <input type="number" id="anOmin" value="${st.th.oMin}" step="any"> ${unitLabel(st.th.unit)} <span class="muted">(그 사이는 제외)</span></div>
+      <div class="note">이 연구의 나이 분포: ${st.ageDistinct.map(mo => fmtAge(mo, st.th.unit)).join(", ")}</div>`;
+  } else if (f) {
+    const keys = st.mode === "num" ? st.ageDistinct : Object.keys(st.vmap);
+    rule = `<div class="vmap">${keys.map(k => `<label>${esc(st.mode === "num" ? fmtAge(+k, st.th.unit) : k)} <select data-v="${esc(k)}"><option value="young" ${st.vmap[k] === "young" ? "selected" : ""}>기준군</option><option value="old" ${st.vmap[k] === "old" ? "selected" : ""}>비교군</option><option value="excl" ${st.vmap[k] === "excl" ? "selected" : ""}>제외</option></select></label>`).join("")}</div>`;
+  }
+  const others = F.filter(x => x.id !== st.field && x.id.startsWith("c:")).map(x => ({ x, vals: [...new Set(P.samples.map(x.get))] })).filter(o => o.vals.length >= 2 && o.vals.length < P.samples.length);
+  const othersHtml = others.length ? others.map(({ x, vals }) => `<div style="margin-top:6px"><span class="small"><b>${esc(x.name)}</b></span><div class="kept">${vals.map(v => `<button data-f="${esc(x.id)}" data-v="${esc(v)}" class="${st.drop[x.id] && st.drop[x.id].has(v) ? "off" : ""}">${esc(v || "(빈 값)")} (${P.samples.filter(s => x.get(s) === v).length})</button>`).join("")}</div></div>`).join("") : '<p class="note">샘플 사이에 달라지는 다른 특성이 없습니다.</p>';
+
+  $("#anBody").innerHTML = `
+  <div class="panel">
+    <div class="headrow"><div><h3>비교할 두 그룹 확인 <span class="conf ${conf[0]}">${conf[1]}</span></h3>
+      <p class="note" style="margin:0">${dataNote ? "분석 자료: " + dataNote : ""}</p></div>${platSel}</div>
+    ${supplNote}
+    ${!dataNote ? `<div class="alert err">이 연구는 플롯에 쓸 발현 표를 찾지 못했습니다${st.noMatrix ? " (GEO 표준 파일인 series matrix가 아직 없음)" : ""}.${P.loadErr ? ` ${esc(P.loadErr)}` : ""} 그룹 확인은 할 수 있지만 플롯은 그릴 수 없어요. <a href="https://www.ncbi.nlm.nih.gov/geo/download/?acc=${encodeURIComponent(st.acc)}" target="_blank" rel="noopener">GEO 다운로드 페이지 ↗</a></div>` : ""}
+    ${!f && sameAge ? `<div class="alert err">이 연구의 샘플은 나이가 모두 <b>${esc(sameAge)}</b>로 같습니다. young과 old를 비교하는 설계가 아니라서 자동으로 나누지 않았어요(같은 연구의 다른 하위 시리즈에 나이 비교가 있을 수 있습니다).</div>` : ""}
+    ${!f && !sameAge ? `<div class="alert err">샘플 정보에서 나이나 young/old 표기를 찾지 못했습니다. 자동으로 나누지 않았어요. 아래 "그룹을 나눌 정보"에서 기준을 고르거나 샘플마다 직접 지정해 주세요.</div>` : ""}
+    <div class="two" style="margin-top:10px">
+      <div>
+        <label class="small"><b>그룹을 나눌 정보</b> <select id="anField"><option value="">(선택 안 함, 직접 지정)</option>${fieldOpts}</select></label>
+        ${f ? `<div class="small muted" style="margin-top:4px">${st.mode === "num" ? (st.numMode === "extreme" ? "나이 값이 몇 가지뿐이라 가장 어린 쪽을 기준군, 가장 많은 쪽을 비교군으로 두고 중간은 제외했습니다." : "나이가 연속값이라 기준 나이로 나눕니다.") : (st.ageInValues ? `'${esc(f.name)}' 값 안에 적힌 나이로 가장 어린 쪽을 기준군, 가장 나이 든 쪽을 비교군으로 두고 나머지는 제외했습니다.` : st.autoOther ? `나이 정보가 없어 데이터셋의 '${esc(f.name)}' 값으로 나눴습니다.` : "값의 표기(young/old/aged 등)로 나눴습니다.")} 값마다 바꿀 수 있어요.</div>` : ""}
+        ${f && st.mode !== "num" ? `<div class="ctrl" style="margin-top:6px"><label class="small"><input type="checkbox" id="anAsNum"> 이 값을 나이 숫자로 읽기</label></div>` : f ? `<div class="ctrl" style="margin-top:6px"><label class="small"><input type="checkbox" id="anAsKw"> 숫자 대신 값 그대로 지정하기</label></div>` : ""}
+        ${rule}
+      </div>
+      <div><b class="small">다른 특성으로 샘플 제한</b> <span class="small muted">(누르면 그 값의 샘플을 뺍니다)</span>${othersHtml}</div>
+    </div>
+    ${cf.warn.map(w => `<div class="alert">${w.txt}</div>`).join("")}
+    ${G.some(x => /샘플 제목에는 나이/.test(x.why)) ? `<div class="alert">샘플 ${G.filter(x => /샘플 제목에는 나이/.test(x.why)).length}개는 특성에 적힌 나이와 제목의 나이가 다릅니다. 표에서 ⚠ 표시를 확인하세요. 판정은 특성(${esc(f.name)}) 값을 기준으로 했어요.</div>` : ""}
+    <div class="cnt"><span class="small muted">기준군</span><span class="gy">${esc(st.labY)}</span><b>${nY}</b><span class="small muted">비교군</span><span class="go">${esc(st.labO)}</span><b>${nO}</b><span class="muted small">제외 ${G.length - nY - nO}</span>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="anGo" ${nY >= 2 && nO >= 2 && dataNote ? "" : "disabled"}>이 그룹으로 플롯 그리기</button></div>
+    ${nY < 2 || nO < 2 ? `<div class="alert err">두 그룹이 각각 2개 이상이어야 계산할 수 있습니다(3개 이상 권장).</div>` : (nY < 3 || nO < 3) ? `<div class="alert">한쪽 그룹이 3개 미만이라 결과가 불안정할 수 있어요.</div>` : ""}
+    <div class="gscroll" style="margin-top:8px"><table class="gtable"><thead><tr><th>샘플</th><th>제목</th><th>GEO에 적힌 특성</th><th>판정 근거</th><th>그룹 (데이터셋 표기)</th></tr></thead><tbody>
+      ${G.map(x => `<tr class="g-${x.g}"><td><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${encodeURIComponent(x.s.gsm)}" target="_blank" rel="noopener">${esc(x.s.gsm)}</a>${P.colMap ? `<div class="small muted">표 열: ${P.colMap[x.s.gsm] ? `<b>${esc(P.colMap[x.s.gsm].col)}</b><br>(근거: ${esc(P.colMap[x.s.gsm].how)})` : '<b class="warn">없음</b>'}</div>` : ""}</td><td>${esc(x.s.title)}</td>
+        <td class="small">${Object.entries(x.s.chars).map(([k, v]) => `${esc(k.replace(/\*+$/, ""))}: <b>${esc(v)}</b>`).join("<br>")}</td>
+        <td class="small">${esc(x.why)}${x.src === "직접 지정" ? ' <b>· 직접 지정</b>' : ""}</td>
+        <td><select data-gsm="${esc(x.s.gsm)}"><option value="">자동</option>${["young", "old", "excl"].map(g => `<option value="${g}" ${st.override[x.s.gsm] === g ? "selected" : ""}>${g === "excl" ? "제외" : `${SLOT(g)}: ${esc(LB(g))}`}</option>`).join("")}</select> <span class="${x.g === "young" ? "gy" : x.g === "old" ? "go" : "muted"}">${x.g === "excl" ? "제외" : esc(SLOT(x.g))}: ${esc(f ? `${f.name} = ${f.get(x.s) || "(빈 값)"}` : LB(x.g))}</span></td></tr>`).join("")}
+    </tbody></table></div>
+    ${cf.info.length ? `<details style="margin-top:8px"><summary class="small muted">그룹 사이에 고르게 섞인 다른 특성 ${cf.info.length}개 보기</summary>${cf.info.map(i => `<div class="small">${i.txt}</div>`).join("")}</details>` : ""}
+  </div>`;
+  const B = $("#anBody");
+  const plat = $("#anPlat"); if (plat) plat.onchange = async () => { st.pi = +plat.value; await anPreparePlatform(); };
+  $("#anField").onchange = e => { st.field = e.target.value || null; const c = st.cands.find(c => c.f.id === st.field); st.mode = c ? c.mode : "kw"; anSetupField(); anRenderGroups(); };
+  const asNum = $("#anAsNum"); if (asNum) asNum.onchange = () => { st.mode = "num"; anSetupField(); if (!st.ageDistinct.length){ st.mode = "kw"; anSetupField(); } anRenderGroups(); };
+  const asKw = $("#anAsKw"); if (asKw) asKw.onchange = () => { st.mode = "kw"; anSetupField(); anRenderGroups(); };
+  const ym = $("#anYmax"), om = $("#anOmin");
+  if (ym) [ym, om].forEach(el => el.onchange = () => { st.th.yMax = +ym.value; st.th.oMin = +om.value; anRenderGroups(); });
+  B.querySelectorAll(".vmap select").forEach(sel => sel.onchange = () => { st.vmap[sel.dataset.v] = sel.value; anRenderGroups(); });
+  B.querySelectorAll(".kept button").forEach(b => b.onclick = () => { const s = (st.drop[b.dataset.f] ||= new Set()); s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); anRenderGroups(); });
+  B.querySelectorAll("select[data-gsm]").forEach(sel => sel.onchange = () => { if (sel.value) st.override[sel.dataset.gsm] = sel.value; else delete st.override[sel.dataset.gsm]; anRenderGroups(); });
+  $("#anGo").onclick = () => { st.groups = G.filter(x => x.g !== "excl").map(x => ({ gsm: x.s.gsm, g: x.g, title: x.s.title, col: P.colMap?.[x.s.gsm]?.col || "" })); st.groupRecord = G.map(x => ({ gsm: x.s.gsm, title: x.s.title, group: x.g, label: x.g === "excl" ? "제외" : `${SLOT(x.g)}: ${LB(x.g)}`, why: x.why, src: x.src })); anCompute(); };
+}
+
+/* ---------- 3. 계산 ---------- */
+function lgamma(x){ const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; for (const k of c) s += k / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function betacf(a, b, x){ let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d; for (let m = 1; m <= 200; m++){ const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c; aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; }
+function ibeta(x, a, b){ if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+const tP = (t, df) => ibeta(df / (df + t * t), df / 2, 0.5);
+function digamma(x){ let r = 0; while (x < 6){ r -= 1 / x; x++; } const f = 1 / (x * x); return r + Math.log(x) - 0.5 / x - f * (1 / 12 - f * (1 / 120 - f * (1 / 252 - f * (1 / 240 - f / 132)))); }
+function trigamma(x){ let r = 0; while (x < 6){ r += 1 / (x * x); x++; } const f = 1 / (x * x); return r + 1 / x + f / 2 + (1 / (6 * x ** 3)) - 1 / (30 * x ** 5) + 1 / (42 * x ** 7) - 1 / (30 * x ** 9); }
+function tetragamma(x){ let r = 0; while (x < 6){ r -= 2 / (x ** 3); x++; } return r - 1 / x ** 2 - 1 / x ** 3 - 1 / (2 * x ** 4) + 1 / (6 * x ** 6) - 1 / (6 * x ** 8) + 3 / (10 * x ** 10); }
+function trigammaInverse(y){ if (y > 1e7) return 1 / Math.sqrt(y); if (y < 1e-6) return 1 / y; let x = 0.5 + 1 / y; for (let i = 0; i < 50; i++){ const tri = trigamma(x), dif = tri * (1 - tri / y) / tetragamma(x); x += dif; if (-dif / x < 1e-8) break; } return x; }
+function quant(sorted, q){ if (!sorted.length) return NaN; const p = (sorted.length - 1) * q, i = Math.floor(p); return sorted[i] + (sorted[Math.min(i + 1, sorted.length - 1)] - sorted[i]) * (p - i); }
+
+async function anCompute(){
+  anSteps(3);
+  anMsg("계산 중…");
+  await sleep(30);
+  const st = AN.st, P = st.platforms[st.pi];
+  const colIdx = st.groups.map(g => P.col.indexOf(g.gsm));
+  const missing = st.groups.filter((g, i) => colIdx[i] < 0);
+  if (missing.length){ $("#anBody").innerHTML = `<div class="panel"><div class="alert err">발현 표에서 다음 샘플을 찾지 못했습니다: ${missing.map(m => esc(m.gsm)).join(", ")}</div></div>`; return; }
+  const isY = st.groups.map(g => g.g === "young");
+  let rows = P.rows, logNote = "";
+  st.keep = null;
+  if (P.kind === "norm"){
+    const sample = []; for (let r = 0; r < rows.length; r += Math.max(1, Math.floor(rows.length / 4000))) colIdx.forEach(c => { const v = rows[r][c]; if (Number.isFinite(v)) sample.push(v); });
+    sample.sort((a, b) => a - b);
+    const q = [0, .25, .5, .75, .99, 1].map(x => quant(sample, x));
+    const logC = q[0] >= 0 && (q[4] > 100 || (q[5] - q[0] > 50 && q[1] >= 0));
+    st.logged = logC;
+    const minN = Math.min(isY.filter(Boolean).length, isY.filter(x => !x).length);
+    const out = [], keep = [];
+    rows.forEach((v, r) => { const o = new Float32Array(colIdx.length); let ok = 0; colIdx.forEach((c, k) => { const x = v[c]; o[k] = logC ? (x >= 0 ? Math.log2(x + 1) : NaN) : x; if (!logC || x >= 1) ok++; }); if (ok >= minN){ out.push(o); keep.push(r); } });
+    st.keep = keep; rows = out;
+    logNote = logC ? `저자가 정규화한 값(log 변환 전)을 log2(값+1)로 바꿨고, ${minN}개 이상 샘플에서 값이 1 이상인 ${fmt(out.length)}개 행만 남겼습니다.` : "저자가 정규화한 값이 이미 log 척도로 보여 그대로 사용했습니다.";
+  } else if (P.kind === "array"){
+    const sample = []; for (let r = 0; r < rows.length; r += Math.max(1, Math.floor(rows.length / 4000))) colIdx.forEach(c => { const v = rows[r][c]; if (Number.isFinite(v)) sample.push(v); });
+    sample.sort((a, b) => a - b);
+    const q = [0, .25, .5, .75, .99, 1].map(x => quant(sample, x));
+    const logC = q[4] > 100 || (q[5] - q[0] > 50 && q[1] > 0);
+    st.logged = logC;
+    logNote = logC ? "값의 범위로 보아 log2 변환이 안 된 값이라 log2로 변환했습니다(0 이하 값은 결측 처리, GEO2R과 같은 규칙)." : "값이 이미 log 척도로 보여 그대로 사용했습니다(GEO2R과 같은 규칙).";
+    rows = rows.map(v => { const o = new Float32Array(colIdx.length); colIdx.forEach((c, k) => { const x = v[c]; o[k] = logC ? (x > 0 ? Math.log2(x) : NaN) : x; }); return o; });
+  } else {
+    const lib = colIdx.map(c => { let s = 0; for (const v of rows) s += v[c] || 0; return s; });
+    const minN = Math.min(isY.filter(Boolean).length, isY.filter(x => !x).length);
+    const out = [], keep = [];
+    rows.forEach((v, r) => { const o = new Float32Array(colIdx.length); let ok = 0; colIdx.forEach((c, k) => { const cpm = (v[c] || 0) / lib[k] * 1e6; if (cpm >= 1) ok++; o[k] = Math.log2(cpm + 1); }); if (ok >= minN){ out.push(o); keep.push(r); } });
+    st.keep = keep; rows = out;
+    logNote = `라이브러리 크기로 나눈 CPM을 log2(CPM+1)로 변환했고, ${minN}개 이상 샘플에서 CPM ≥ 1인 유전자 ${fmt(out.length)}개만 남겼습니다.`;
+  }
+  const ids = st.keep ? st.keep.map(r => P.ids[r]) : P.ids;
+  // 유전자 이름
+  let sym = P.sym || null;
+  if (P.kind === "counts" && !P.sym){
+    P.sym = {};
+    for (let i = 0; i < ids.length; i += 400){
+      anMsg(`유전자 이름을 NCBI Gene에서 찾는 중 · ${fmt(i)} / ${fmt(ids.length)}`);
+      try { const j = await eutil("esummary.fcgi", { db: "gene", id: ids.slice(i, i + 400).join(",") }); (j.result?.uids || []).forEach(u => { if (j.result[u]?.name) P.sym[u] = j.result[u].name; }); } catch(e){ break; }
+    }
+    sym = P.sym;
+  }
+  if (P.kind === "array" && !P.sym){
+    anMsg(`플랫폼(${P.gpl}) 유전자 이름 표 받는 중… 처음 한 번만 받고 이후에는 저장된 파일을 씁니다.`);
+    sym = await loadGplSymbols(P.gpl).catch(() => null);
+    P.sym = sym;
+  }
+  const res = [];
+  const nY = isY.filter(Boolean).length, nO = isY.length - nY;
+  rows.forEach((v, r) => {
+    let sy = 0, so = 0, cy = 0, co = 0;
+    for (let k = 0; k < v.length; k++){ const x = v[k]; if (!Number.isFinite(x)) continue; if (isY[k]){ sy += x; cy++; } else { so += x; co++; } }
+    if (cy < 2 || co < 2) return;
+    const my = sy / cy, mo = so / co;
+    let ss = 0;
+    for (let k = 0; k < v.length; k++){ const x = v[k]; if (!Number.isFinite(x)) continue; ss += (x - (isY[k] ? my : mo)) ** 2; }
+    const d = cy + co - 2, s2 = ss / d;
+    if (!(s2 > 0)) return;
+    res.push({ id: ids[r], sym: (sym && sym[ids[r]]) || "", lfc: mo - my, my, mo, s2, d, cy, co, r });
+  });
+  // limma eBayes 방식으로 유전자별 분산을 공통 분포 쪽으로 조정
+  const G = res.length, E = res.map(x => Math.log(x.s2) - digamma(x.d / 2) + Math.log(x.d / 2));
+  const em = E.reduce((a, b) => a + b, 0) / G;
+  const ev = E.reduce((a, b) => a + (b - em) ** 2, 0) / (G - 1) - res.reduce((a, x) => a + trigamma(x.d / 2), 0) / G;
+  let d0 = Infinity, s02 = Math.exp(em);
+  if (ev > 0){ d0 = 2 * trigammaInverse(ev); s02 = Math.exp(em + digamma(d0 / 2) - Math.log(d0 / 2)); }
+  st.prior = { d0, s02 };
+  res.forEach(x => {
+    const post = Number.isFinite(d0) ? (d0 * s02 + x.d * x.s2) / (d0 + x.d) : s02;
+    x.t = x.lfc / Math.sqrt(post * (1 / x.cy + 1 / x.co));
+    const df = Number.isFinite(d0) ? Math.min(x.d + d0, x.d * G) : 1e6;
+    x.p = tP(x.t, df);
+  });
+  const ord = res.map((x, i) => i).sort((a, b) => res[a].p - res[b].p);
+  let prev = 1; for (let k = ord.length - 1; k >= 0; k--){ const x = res[ord[k]]; prev = Math.min(prev, x.p * ord.length / (k + 1)); x.fdr = prev; }
+  st.res = res; st.rowsLog = rows; st.isY = isY; st.logNote = logNote; st.nY = nY; st.nO = nO;
+  st.thr = { fdr: 0.05, lfc: 1 };
+  st.gene = (res.find(x => /^foxo6$/i.test(x.sym)) || res[ord[0]] || {}).sym || (res[ord[0]] || {}).id || "";
+  anRenderResults();
+}
+
+async function loadGplSymbols(gpl){
+  const parse = (txt, beginRe) => {
+    const L = txt.split(/\r?\n/); let i = L.findIndex(l => beginRe.test(l));
+    const head = L[i + 1].split("\t");
+    let si = head.findIndex(h => /^(gene[ _]?symbol|symbol|gene_symbol)$/i.test(h.trim()));
+    let ga = head.findIndex(h => /^gene_assignment$/i.test(h.trim()));
+    if (si < 0 && ga < 0) si = head.findIndex(h => /symbol/i.test(h));
+    if (si < 0 && ga < 0) return null;
+    const m = {};
+    for (let k = i + 2; k < L.length; k++){ const l = L[k]; if (!l || l.startsWith("!")) continue; const p = l.split("\t");
+      let s = si >= 0 ? p[si] : ((p[ga] || "").split("//")[1] || ""); s = (s || "").split("///")[0].trim(); if (s && s !== "---") m[p[0]] = s; }
+    return m;
+  };
+  try { const t = await getText(`https://ftp.ncbi.nlm.nih.gov/geo/platforms/${nnn(gpl)}/${gpl}/annot/${gpl}.annot.gz`, true); const m = parse(t, /^!platform_table_begin/); if (m) return m; } catch(e){}
+  const t = await getText(`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${gpl}&targ=self&form=text&view=data`, false);
+  return parse(t, /^!platform_table_begin/);
+}
+
+/* ---------- 3. 플롯 ---------- */
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function anRenderResults(){
+  const st = AN.st, P = st.platforms[st.pi], R = st.res;
+  const sig = R.filter(x => x.fdr < st.thr.fdr && Math.abs(x.lfc) >= st.thr.lfc), up = sig.filter(x => x.lfc > 0).length, dn = sig.length - up;
+  const nm = x => x.sym || x.id;
+  const top = d => R.filter(x => (d > 0 ? x.lfc > 0 : x.lfc < 0)).sort((a, b) => a.p - b.p).slice(0, 15);
+  $("#anBody").innerHTML = `
+  <div class="panel"><div class="headrow"><div><h3><span class="go">${esc(st.labO)}</span> vs <span class="gy">${esc(st.labY)}</span> 결과</h3>
+    <p class="note" style="margin:0">기준군 ${esc(st.labY)} ${st.nY}개, 비교군 ${esc(st.labO)} ${st.nO}개 · ${fmt(R.length)}개 ${P.kind === "array" ? "프로브" : "유전자"} · log2FC = 비교군 − 기준군 (양수면 ${esc(st.labO)}에서 높음)</p></div>
+    <div class="acts"><button class="btn" id="anBack">그룹 다시 고르기</button><button class="btn" id="anCsv">전체 결과 CSV</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${GEO2R(st.acc)}" target="_blank" rel="noopener">GEO2R로 확인 ↗</a></div></div>
+    <div class="cnt"><span>FDR &lt; ${st.thr.fdr}, |log2FC| ≥ ${st.thr.lfc} 기준</span><span class="go">${esc(st.labO)}에서 높음 ${fmt(up)}</span><span class="gy">${esc(st.labO)}에서 낮음 ${fmt(dn)}</span></div></div>
+  <div class="plots">
+    <div class="panel"><h3>볼케이노 플롯</h3>
+      <div class="ctrl">FDR &lt; <input type="number" id="anFdr" value="${st.thr.fdr}" step="0.01" min="0" max="1"> |log2FC| ≥ <input type="number" id="anLfc" value="${st.thr.lfc}" step="0.1" min="0"> <span class="muted">점을 누르면 오른쪽에 그 유전자가 나옵니다.</span></div>
+      <div class="vleg"><span><i style="background:var(--old)"></i>${esc(st.labO)}에서 높음 (${fmt(up)})</span><span><i style="background:var(--young)"></i>${esc(st.labO)}에서 낮음 (${fmt(dn)})</span><span><i style="background:var(--muted);opacity:.5"></i>기준 미달</span><span>점선: |log2FC|·FDR 기준선</span></div>
+      <div class="cv" id="anVol"><canvas></canvas><div class="tip" hidden></div></div></div>
+    <div class="panel"><h3>유전자별 그룹 값</h3>
+      <div class="ctrl"><input type="search" id="anGene" value="${esc(st.gene)}" placeholder="유전자 이름 (예: FOXO6)" list="anGenes"><datalist id="anGenes"></datalist><button class="btn" id="anGeneGo">보기</button></div>
+      <div id="anGeneInfo" class="small"></div><svg class="strip" id="anStrip"></svg></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>${esc(st.labO)}에서 높은 상위 유전자</h3><table class="toptbl">${tops(top(1), nm)}</table></div>
+    <div class="panel"><h3>${esc(st.labO)}에서 낮은 상위 유전자</h3><table class="toptbl">${tops(top(-1), nm)}</table></div>
+  </div>
+  <div class="panel"><h3>샘플별 값 분포</h3><p class="note" style="margin:0 0 6px">상자가 비슷한 높이에 있어야 샘플끼리 비교할 수 있습니다. 한 샘플만 크게 어긋나면 그 샘플을 빼는 것을 고려하세요.</p><svg class="boxes" id="anBox"></svg></div>
+  <div class="panel method"><b>계산 방법</b><br>${esc(st.logNote)} 유전자마다 비교군(${esc(st.labO)})과 기준군(${esc(st.labY)}) 평균 차이(log2FC)를 구하고, GEO2R이 쓰는 limma와 같은 방식(경험적 베이즈로 조정한 t-검정)으로 p값을, Benjamini–Hochberg로 FDR을 계산했습니다${st.prior && Number.isFinite(st.prior.d0) ? ` (사전 자유도 ${st.prior.d0.toFixed(1)})` : ""}. ${P.supplFile ? `자료는 저자 보충 파일(${esc(P.supplFile)})이라 저자의 처리 방식을 그대로 따릅니다. ` : ""}${P.kind === "counts" ? "RNA-seq은 GEO2R이 DESeq2를 쓰므로 숫자가 조금 다를 수 있어요. " : ""}중요한 결과는 GEO2R이나 원래 분석 파이프라인으로 다시 확인하세요.
+  <details style="margin-top:6px"><summary>사용한 그룹 기록 보기</summary>${st.groupRecord.map(g => `<div>${esc(g.gsm)} · ${esc(g.title)} → <b>${esc(g.label)}</b> (${esc(g.src)}: ${esc(g.why)})</div>`).join("")}</details></div>`;
+  $("#anGenes").innerHTML = [...new Set(R.map(nm))].slice(0, 30000).map(g => `<option value="${esc(g)}">`).join("");
+  $("#anBack").onclick = () => anRenderGroups();
+  $("#anCsv").onclick = () => {
+    const c = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const L = [["ID", "유전자", `log2FC(${st.labO} - ${st.labY})`, `평균 ${st.labY}`, `평균 ${st.labO}`, "t", "p", "FDR"].map(c).join(",")];
+    [...R].sort((a, b) => a.p - b.p).forEach(x => L.push([x.id, x.sym, x.lfc.toFixed(4), x.my.toFixed(4), x.mo.toFixed(4), x.t.toFixed(4), x.p.toExponential(4), x.fdr.toExponential(4)].map(c).join(",")));
+    L.push(""); L.push(c("# 그룹 기록") ); st.groupRecord.forEach(g => L.push([g.gsm, g.title, g.label, g.src, g.why].map(c).join(",")));
+    download(`${st.acc}_${st.labO}_vs_${st.labY}.csv`.replace(/[\\/:*?"<>|]+/g, "_"), "﻿" + L.join("\r\n"), "text/csv;charset=utf-8");
+  };
+  ["#anFdr", "#anLfc"].forEach(s => $(s).onchange = () => { st.thr = { fdr: +$("#anFdr").value || 0.05, lfc: +$("#anLfc").value || 0 }; anRenderResults(); });
+  $("#anGeneGo").onclick = () => { st.gene = $("#anGene").value.trim(); drawStrip(); drawVolcano(); };
+  $("#anGene").onkeydown = e => { if (e.key === "Enter"){ st.gene = $("#anGene").value.trim(); drawStrip(); drawVolcano(); } };
+  $("#anBody").querySelectorAll(".toptbl tr[data-g]").forEach(tr => tr.onclick = () => { st.gene = tr.dataset.g; $("#anGene").value = st.gene; drawStrip(); drawVolcano(); });
+  drawVolcano(); drawStrip(); drawBoxes();
+  const ro = new ResizeObserver(() => drawVolcano()); ro.observe($("#anVol"));
+}
+function tops(list, nm){ return `<tr><th>유전자</th><th class="n">log2FC</th><th class="n">FDR</th></tr>` + list.map(x => `<tr data-g="${esc(nm(x))}"><td>${esc(nm(x))}${x.sym && x.id !== x.sym ? ` <span class="muted">${esc(x.id)}</span>` : ""}</td><td class="n">${x.lfc.toFixed(2)}</td><td class="n">${x.fdr.toExponential(1)}</td></tr>`).join(""); }
+
+function drawVolcano(){
+  const st = AN.st; if (!st || !st.res) return;
+  const box = $("#anVol"); if (!box) return;
+  const cv = box.querySelector("canvas"), tip = box.querySelector(".tip");
+  const W = box.clientWidth, H = box.clientHeight, dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const R = st.res, m = { l: 48, r: 14, t: 14, b: 40 };
+  const xmax = Math.max(1, ...R.map(x => Math.abs(x.lfc)).filter(Number.isFinite)) * 1.05;
+  const ymax = Math.max(2, ...R.map(x => -Math.log10(Math.max(x.p, 1e-300)))) * 1.05;
+  const X = v => m.l + (v + xmax) / (2 * xmax) * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const ink = css("--muted"), line = css("--line"), cy = css("--young"), co = css("--old"), txt = css("--ink");
+  const FONT = getComputedStyle(document.body).fontFamily;
+  ctx.strokeStyle = line; ctx.fillStyle = ink; ctx.font = `12px ${FONT}`; ctx.lineWidth = 1;
+  ctx.beginPath(); for (let v = 0; v <= ymax; v += ymax > 20 ? 5 : ymax > 8 ? 2 : 1){ if (v){ ctx.moveTo(m.l, Y(v)); ctx.lineTo(W - m.r, Y(v)); } } ctx.globalAlpha = .6; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(m.l, H - m.b); ctx.lineTo(W - m.r, H - m.b); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, H - m.b); ctx.stroke();
+  const step = xmax > 6 ? 2 : 1;
+  for (let v = -Math.floor(xmax); v <= xmax; v += step){ ctx.fillText(String(v), X(v) - 4, H - m.b + 15); }
+  for (let v = 0; v <= ymax; v += ymax > 20 ? 5 : ymax > 8 ? 2 : 1){ ctx.fillText(String(v), m.l - 22, Y(v) + 4); }
+  ctx.textAlign = "center"; ctx.fillText(`log2FC (${st.labO} − ${st.labY})`, W / 2, H - 6); ctx.textAlign = "start";
+  ctx.save(); ctx.translate(12, H / 2 + 30); ctx.rotate(-Math.PI / 2); ctx.fillText("−log10 p", 0, 0); ctx.restore();
+  ctx.setLineDash([4, 4]); ctx.beginPath();
+  [-st.thr.lfc, st.thr.lfc].forEach(v => { if (v){ ctx.moveTo(X(v), m.t); ctx.lineTo(X(v), H - m.b); } });
+  const pc = R.reduce((a, x) => x.fdr < st.thr.fdr ? Math.max(a, x.p) : a, 0);
+  if (pc > 0){ const yy = Y(-Math.log10(pc)); ctx.moveTo(m.l, yy); ctx.lineTo(W - m.r, yy); }
+  ctx.stroke(); ctx.setLineDash([]);
+  if (pc > 0){ ctx.fillStyle = ink; ctx.textAlign = "right"; ctx.fillText(`FDR ${st.thr.fdr}`, W - m.r - 2, Y(-Math.log10(pc)) - 4); ctx.textAlign = "start"; }
+  const pts = [], sigPts = [];
+  ctx.fillStyle = ink; ctx.globalAlpha = .25;
+  R.forEach(x => {
+    const sig = x.fdr < st.thr.fdr && Math.abs(x.lfc) >= st.thr.lfc;
+    const px = X(x.lfc), py = Y(-Math.log10(Math.max(x.p, 1e-300)));
+    pts.push([px, py, x]);
+    if (sig) sigPts.push([px, py, x.lfc > 0 ? co : cy]); else ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+  });
+  ctx.globalAlpha = .9; ctx.strokeStyle = css("--card"); ctx.lineWidth = 1;
+  sigPts.forEach(([px, py, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.stroke(); });
+  ctx.globalAlpha = 1;
+  const lbl = [...R].sort((a, b) => a.p - b.p).slice(0, 8);
+  const g = st.gene.toLowerCase(), hit = R.filter(x => (x.sym || x.id).toLowerCase() === g);
+  ctx.font = `bold 12px ${FONT}`;
+  const boxes = [];
+  hit.concat(lbl.filter(x => !hit.includes(x))).forEach((x, i) => { const px = X(x.lfc), py = Y(-Math.log10(Math.max(x.p, 1e-300))); const t = x.sym || x.id;
+    const w = ctx.measureText(t).width, tx = Math.max(m.l + 2, Math.min(px + 5, W - m.r - w)), ty = Math.max(m.t + 10, py - 4);
+    const b = [tx - 2, ty - 11, tx + w + 2, ty + 3];
+    if (i >= hit.length && boxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) return;
+    boxes.push(b);
+    ctx.fillStyle = txt; ctx.strokeStyle = css("--card"); ctx.lineWidth = 3; ctx.strokeText(t, tx, ty); ctx.fillText(t, tx, ty); });
+  hit.forEach(x => { const px = X(x.lfc), py = Y(-Math.log10(Math.max(x.p, 1e-300))); ctx.strokeStyle = txt; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.stroke(); });
+  const near = e => { const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top; let best = null, bd = 64; for (const p of pts){ const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd){ bd = d; best = p; } } return [best, mx, my]; };
+  cv.onmousemove = e => { const [p, mx, my] = near(e); if (!p){ tip.hidden = true; return; } const x = p[2]; tip.hidden = false; tip.textContent = `${x.sym || x.id} · log2FC ${x.lfc.toFixed(2)} · FDR ${x.fdr.toExponential(1)}`; tip.style.left = Math.min(mx + 10, W - 200) + "px"; tip.style.top = (my + 10) + "px"; };
+  cv.onmouseleave = () => tip.hidden = true;
+  cv.onclick = e => { const [p] = near(e); if (p){ st.gene = p[2].sym || p[2].id; $("#anGene").value = st.gene; drawStrip(); drawVolcano(); } };
+}
+function drawStrip(){
+  const st = AN.st, svg = $("#anStrip"), info = $("#anGeneInfo");
+  const g = (st.gene || "").toLowerCase();
+  const hits = st.res.filter(x => (x.sym || x.id).toLowerCase() === g).sort((a, b) => a.p - b.p);
+  if (!hits.length){ svg.innerHTML = ""; info.innerHTML = st.gene ? `<span class="warn">"${esc(st.gene)}"을(를) 이 자료에서 찾지 못했습니다${AN.st.platforms[AN.st.pi].kind === "counts" ? " (발현이 낮아 걸러졌을 수 있어요)" : ""}.</span>` : ""; return; }
+  const x = hits[0];
+  info.innerHTML = `<b>${esc(x.sym || x.id)}</b>${x.sym ? ` <span class="muted">${esc(x.id)}</span>` : ""} · log2FC <b>${x.lfc.toFixed(2)}</b> (${esc(st.labO)}에서 ${x.lfc > 0 ? "높음" : "낮음"}) · p ${x.p.toExponential(1)} · FDR ${x.fdr.toExponential(1)}${hits.length > 1 ? ` · 같은 유전자 프로브 ${hits.length}개 중 p가 가장 작은 것` : ""}`;
+  const v = st.rowsLog[x.r], W = svg.clientWidth || 400, H = 300, m = { l: 44, r: 12, t: 14, b: 34 };
+  const vals = [...v].filter(Number.isFinite), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * .12 || 1;
+  const Y = y => H - m.b - (y - lo + pad) / (hi - lo + 2 * pad) * (H - m.t - m.b);
+  const col = { young: m.l + (W - m.l - m.r) * .28, old: m.l + (W - m.l - m.r) * .72 };
+  let s = `<line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="var(--line)"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}" stroke="var(--line)"/>`;
+  for (let k = 0; k <= 4; k++){ const y = lo - pad + (hi - lo + 2 * pad) * k / 4; s += `<text x="${m.l - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${y.toFixed(1)}</text>`; }
+  s += `<text x="${col.young}" y="${H - 10}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--young)">${esc(st.labY)} (${st.nY})</text><text x="${col.old}" y="${H - 10}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--old)">${esc(st.labO)} (${st.nO})</text>`;
+  ["young", "old"].forEach(gr => { const idx = st.groups.map((g, k) => g.g === gr ? k : -1).filter(k => k >= 0 && Number.isFinite(v[k]));
+    const mean = idx.reduce((a, k) => a + v[k], 0) / (idx.length || 1);
+    s += `<line x1="${col[gr] - 34}" x2="${col[gr] + 34}" y1="${Y(mean)}" y2="${Y(mean)}" stroke="var(--${gr})" stroke-width="3"/>`;
+    idx.forEach((k, j) => { const jx = col[gr] + ((j * 37) % 41 - 20); s += `<circle cx="${jx}" cy="${Y(v[k])}" r="5" fill="var(--${gr})" fill-opacity=".75"><title>${esc(st.groups[k].gsm)} ${esc(st.groups[k].title)}: ${v[k].toFixed(2)}</title></circle>`; }); });
+  s += `<text x="${m.l}" y="${m.t - 2}" font-size="12" fill="var(--muted)">${st.platforms[st.pi].kind === "counts" ? "log2(CPM+1)" : "log2 발현값"}</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+}
+function drawBoxes(){
+  const st = AN.st, svg = $("#anBox"), W = svg.clientWidth || 800, H = 220, m = { l: 40, r: 10, t: 10, b: 26 };
+  const n = st.groups.length, qs = st.groups.map((g, k) => { const a = []; const step = Math.max(1, Math.floor(st.rowsLog.length / 3000)); for (let r = 0; r < st.rowsLog.length; r += step){ const x = st.rowsLog[r][k]; if (Number.isFinite(x)) a.push(x); } a.sort((x, y) => x - y); return [.05, .25, .5, .75, .95].map(q => quant(a, q)); });
+  const lo = Math.min(...qs.map(q => q[0])), hi = Math.max(...qs.map(q => q[4])), Y = y => H - m.b - (y - lo) / (hi - lo || 1) * (H - m.t - m.b), bw = (W - m.l - m.r) / n;
+  let s = "";
+  for (let k = 0; k <= 4; k++){ const y = lo + (hi - lo) * k / 4; s += `<text x="${m.l - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${y.toFixed(1)}</text>`; }
+  qs.forEach((q, k) => { const x = m.l + k * bw + bw / 2, w = Math.max(3, Math.min(18, bw * .6)), c = `var(--${st.groups[k].g})`;
+    s += `<g><title>${esc(st.groups[k].gsm)} (${esc(LB(st.groups[k].g))}) 중앙값 ${q[2].toFixed(2)}</title><line x1="${x}" x2="${x}" y1="${Y(q[0])}" y2="${Y(q[4])}" stroke="${c}"/><rect x="${x - w / 2}" y="${Y(q[3])}" width="${w}" height="${Math.max(1, Y(q[1]) - Y(q[3]))}" fill="${c}" fill-opacity=".35" stroke="${c}"/><line x1="${x - w / 2}" x2="${x + w / 2}" y1="${Y(q[2])}" y2="${Y(q[2])}" stroke="${c}" stroke-width="2"/></g>`; });
+  s += `<text x="${m.l}" y="${H - 6}" font-size="12" fill="var(--young)" font-weight="800">■ ${esc(st.labY)}</text><text x="${m.l + 20 + Math.min(220, st.labY.length * 9 + 30)}" y="${H - 6}" font-size="12" fill="var(--old)" font-weight="800">■ ${esc(st.labO)}</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end" font-size="12" fill="var(--muted)">샘플 ${n}개 (왼쪽부터 선택 순서)</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+}
+
+if (!$("#queries").value.trim()) $("#queries").value = EXAMPLE;
+lineCount();
+}
+</script>
+</body>
+</html>
