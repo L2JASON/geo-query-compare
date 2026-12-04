@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEO 검색식 조립기</title>
+<style>
+:root{color-scheme:light;--ink:#122632;--muted:#465c67;--line:#d7e2e7;--paper:#fff;--bg:#eef4f6;--teal:#00695b;--pale:#e7f5f1;--navy:#102a39;--warn:#87430d;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:.4rem .72rem;font-weight:650}button:hover{border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.5;cursor:default}button.primary{color:white;background:var(--teal);border-color:var(--teal)}a{color:var(--teal);font-weight:650}input,textarea,select{border:1px solid #aebfc8;border-radius:7px;background:white;padding:.38rem .55rem;min-width:0}input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #52a99d;outline-offset:2px}
+.wrap{max-width:1440px;margin:auto;padding-inline:clamp(1rem,3vw,3rem)}header{background:var(--navy);color:white;border-bottom:4px solid #2eaa98;padding:1.25rem 0 1.45rem}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}header a{color:#bdfff0}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.85rem,4vw,2.65rem);line-height:1.18;letter-spacing:-.06em}header p{color:#d1e6ee;margin-top:.5rem}h2{font-size:1.17rem;letter-spacing:-.025em}h3{font-size:1rem}
+main{padding-block:1.15rem 2rem}.tabs,.bar,.actions,.footlinks{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}.tabs{margin-bottom:.95rem}.tabs [aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}.grid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:1rem;align-items:start}.panel{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:1rem;min-width:0}.panel+.panel{margin-top:1rem}.sub{font-size:.9rem;color:var(--muted);margin-top:.25rem}.bar{justify-content:space-between}.chooser{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;margin-top:.8rem}.name{display:flex;align-items:center;gap:.6rem;margin:.7rem 0}.name input{flex:1}.join{display:flex;align-items:center;gap:.55rem;margin:.48rem 0;color:var(--muted);font-size:.85rem}.join select{font:650 .85rem ui-monospace,monospace;color:var(--teal)}.block{--accent:#287477;--tint:#eff8f8;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--tint);border-radius:9px;padding:.68rem}.block[data-kind=species]{--accent:#255eaa;--tint:#edf5ff}.block[data-kind=age]{--accent:#8250a1;--tint:#f7f0fc}.block[data-kind=tissue]{--accent:#00695b;--tint:#eaf7f2}.block[data-kind=topic]{--accent:#ac5719;--tint:#fff5e8}.block[data-kind=scope]{--accent:#596671;--tint:#f2f5f7}.block strong{color:var(--accent)}.block .sub{margin-bottom:.5rem}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.36rem}.term{display:flex;align-items:center;gap:.3rem;min-width:0}.term input,textarea{font-family:Consolas,"Malgun Gothic",monospace;font-size:.875rem}.term input{width:100%;padding:.34rem .4rem}.term button{padding:0;width:2rem;flex:0 0 2rem;min-height:32px}.or{font:650 .72rem ui-monospace,monospace;color:var(--accent)}.block .actions{margin-top:.5rem}.small{min-height:31px;padding:.26rem .53rem;font-size:.84rem}.after{margin-top:.75rem}.aside{position:sticky;top:1rem}.aside textarea{width:100%;resize:vertical;min-height:13rem;margin:.6rem 0;line-height:1.5;white-space:pre-wrap}.syntax{margin-top:.55rem;font-size:.88rem;color:var(--warn);overflow-wrap:anywhere}.syntax:empty{display:none}.status{min-height:1.4rem;margin-top:.35rem;color:var(--teal);font-size:.85rem}.result{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.6rem 0}.metric{background:var(--pale);border-radius:8px;padding:.5rem .65rem;color:#145147}.metric b{display:block;font-size:1.45rem;letter-spacing:-.05em;line-height:1.15}.guide{margin-top:1rem}.guide article{border-top:1px solid var(--line);padding:.63rem 0}.guide article:first-of-type{margin-top:.6rem}.guide p{font-size:.9rem;margin-top:.25rem}.guide button{margin-top:.4rem;text-align:left;white-space:normal}.footlinks{margin-top:1rem;font-size:.9rem}.empty{padding:.7rem;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}.danger:hover{color:#9c3333;border-color:#9c3333}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.aside{position:static}}@media(max-width:540px){.terms{grid-template-columns:1fr}.chooser{grid-template-columns:minmax(0,1fr) auto}.chooser select{grid-column:1/-1}.panel{padding:.8rem}}
+.term-wrap{min-width:0}.term-hint{display:block;color:var(--muted);font-size:.79rem;margin:.1rem 0 .25rem}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><h1>GEO 검색식 조립기</h1><p>종·조직·연령·처치 키워드를 블록으로 편집하고, 검색식을 붙여넣어 다시 펼쳐보세요.</p></div><a href="./">GEO 검색식 비교기로 돌아가기</a></div></header>
+<main class="wrap">
+  <nav class="tabs" id="presets" aria-label="검색식 묶음"></nav>
+  <div class="grid">
+    <section class="panel" aria-labelledby="blocks-title">
+      <div class="bar"><h2 id="blocks-title">키워드 블록</h2><button id="add-query" class="small">검색식 추가</button></div>
+      <p class="sub">블록 안의 대체 표현은 OR로 연결합니다. 블록 사이는 AND·OR·NOT 중에서 선택할 수 있어요.</p>
+      <div class="chooser"><select id="query-select" aria-label="편집할 검색식"></select><button id="duplicate" class="small">복제</button><button id="remove-query" class="small danger">삭제</button></div>
+      <label class="name">검색식 이름 <input id="query-name" placeholder="예: 마우스 간 식이제한" maxlength="59"></label>
+      <div id="blocks"></div>
+      <button id="add-block" class="after">블록 추가</button>
+    </section>
+    <div class="aside">
+      <section class="panel" aria-labelledby="text-title">
+        <h2 id="text-title">GEO 검색식</h2>
+        <p class="sub">현재 묶음의 검색식입니다. 이 칸에 한 줄당 하나씩 붙여넣고 ‘블록으로 불러오기’를 누르면 내 검색식으로 열립니다.</p>
+        <textarea id="search-text" aria-label="GEO 검색식 입력 및 출력" spellcheck="false"></textarea>
+        <div class="actions"><button id="import">블록으로 불러오기</button><button id="copy-all" class="primary">전체 복사</button><button id="copy-one">선택 검색식 복사</button></div>
+        <p class="syntax" id="syntax" role="alert"></p><p class="status" id="status" role="status"></p>
+        <div id="results"></div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title"><h2 id="guide-title">검색 요령과 누락 점검</h2><div id="tips"></div>
+        <p class="sub">GEO의 검색식별 수집 기록에서 검색어 해석과 경고를 확인하세요. 연구별 GSM 설명과 원문에서 종·조직·연령군·노출 또는 처치 조건을 대조하세요.</p>
+        <div class="footlinks"><a href="https://www.ncbi.nlm.nih.gov/geo/info/qqtutorial.html" target="_blank" rel="noopener">NCBI 공식 검색 문법</a><a href="https://www.ncbi.nlm.nih.gov/gds/advanced" target="_blank" rel="noopener">GEO 고급 검색</a></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="application/json" id="preset-data">[{"key": "foxo", "label": "FOXO6·노화·근육", "group": "foxo", "text": "사람 골격근 | \"Homo sapiens\"[Organism] AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"skeletal muscle\" OR myofiber OR gastrocnemius OR soleus OR quadriceps OR vastus OR \"tibialis anterior\" OR \"extensor digitorum longus\" OR diaphragm OR masseter OR trapezius OR triceps)\n사람 심근 | \"Homo sapiens\"[Organism] AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (heart OR cardiac OR myocardium OR ventricle OR ventricular OR atrium OR atrial OR cardiomyocyte)\n사람 평활근 | \"Homo sapiens\"[Organism] AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"smooth muscle\" OR VSMC OR vascular OR aorta OR artery OR detrusor OR bladder OR colon OR intestine OR myometrium OR airway OR bronchial)\n랫드 골격근 | (\"Rattus norvegicus\"[Organism] OR \"Rattus rattus\"[Organism]) AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"skeletal muscle\" OR myofiber OR gastrocnemius OR soleus OR quadriceps OR vastus OR \"tibialis anterior\" OR \"extensor digitorum longus\" OR diaphragm OR masseter OR trapezius OR triceps)\n랫드 심근 | (\"Rattus norvegicus\"[Organism] OR \"Rattus rattus\"[Organism]) AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (heart OR cardiac OR myocardium OR ventricle OR ventricular OR atrium OR atrial OR cardiomyocyte)\n랫드 평활근 | (\"Rattus norvegicus\"[Organism] OR \"Rattus rattus\"[Organism]) AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"smooth muscle\" OR VSMC OR vascular OR aorta OR artery OR detrusor OR bladder OR colon OR intestine OR myometrium OR airway OR bronchial)\n마우스 골격근 | \"Mus musculus\"[Organism] AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"skeletal muscle\" OR myofiber OR gastrocnemius OR soleus OR quadriceps OR vastus OR \"tibialis anterior\" OR \"extensor digitorum longus\" OR diaphragm OR masseter OR trapezius OR triceps)\n마우스 심근 | \"Mus musculus\"[Organism] AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (heart OR cardiac OR myocardium OR ventricle OR ventricular OR atrium OR atrial OR cardiomyocyte)\n마우스 평활근 | \"Mus musculus\"[Organism] AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"smooth muscle\" OR VSMC OR vascular OR aorta OR artery OR detrusor OR bladder OR colon OR intestine OR myometrium OR airway OR bronchial)\n다조직 노화 | (\"Homo sapiens\"[Organism] OR (\"Rattus norvegicus\"[Organism] OR \"Rattus rattus\"[Organism]) OR \"Mus musculus\"[Organism]) AND (aging OR ageing OR aged OR \"old age\" OR \"young and old\" OR sarcopenia) AND (\"multiple tissues\" OR \"multiple organs\" OR \"multi-tissue\" OR \"multi-organ\" OR \"aging atlas\" OR \"ageing atlas\")", "before": "2,638", "after": "2,642", "note": "검색식 10개. 12/2 기존 검색 대비 고유 GSE 4건 증가. FOXO6 발현 여부는 개별 발현 행렬에서 확인합니다."}, {"key": "cr", "label": "식이제한·3종", "group": "cr", "text": "human caloric restriction | \"Homo sapiens\"[Organism] AND \"caloric restriction\" AND gse[ETYP]\nhuman calorie restriction | \"Homo sapiens\"[Organism] AND \"calorie restriction\" AND gse[ETYP]\nhuman dietary restriction | \"Homo sapiens\"[Organism] AND \"dietary restriction\" AND gse[ETYP]\nhuman energy restriction | \"Homo sapiens\"[Organism] AND \"energy restriction\" AND gse[ETYP]\nhuman food restriction | \"Homo sapiens\"[Organism] AND \"food restriction\" AND gse[ETYP]\nhuman CR | \"Homo sapiens\"[Organism] AND (CR[Title] AND (restrict* OR diet* OR calori* OR fasting)) AND gse[ETYP]\nrat caloric restriction | (\"Rattus norvegicus\"[Organism] OR Rattus[Organism]) AND \"caloric restriction\" AND gse[ETYP]\nrat calorie restriction | (\"Rattus norvegicus\"[Organism] OR Rattus[Organism]) AND \"calorie restriction\" AND gse[ETYP]\nrat dietary restriction | (\"Rattus norvegicus\"[Organism] OR Rattus[Organism]) AND \"dietary restriction\" AND gse[ETYP]\nrat energy restriction | (\"Rattus norvegicus\"[Organism] OR Rattus[Organism]) AND \"energy restriction\" AND gse[ETYP]\nrat food restriction | (\"Rattus norvegicus\"[Organism] OR Rattus[Organism]) AND \"food restriction\" AND gse[ETYP]\nrat CR | (\"Rattus norvegicus\"[Organism] OR Rattus[Organism]) AND (CR[Title] AND (restrict* OR diet* OR calori* OR fasting)) AND gse[ETYP]\nmouse caloric restriction | \"Mus musculus\"[Organism] AND \"caloric restriction\" AND gse[ETYP]\nmouse calorie restriction | \"Mus musculus\"[Organism] AND \"calorie restriction\" AND gse[ETYP]\nmouse dietary restriction | \"Mus musculus\"[Organism] AND \"dietary restriction\" AND gse[ETYP]\nmouse energy restriction | \"Mus musculus\"[Organism] AND \"energy restriction\" AND gse[ETYP]\nmouse food restriction | \"Mus musculus\"[Organism] AND \"food restriction\" AND gse[ETYP]\nmouse CR | \"Mus musculus\"[Organism] AND (CR[Title] AND (restrict* OR diet* OR calori* OR fasting)) AND gse[ETYP]", "before": "463", "after": "463", "note": "검색식 18개. 사람·랫드·마우스 후보를 수집한 건수입니다. 표본의 연령·처치군 확인은 별도 단계입니다."}, {"key": "liver", "label": "식이제한·마우스 간", "group": "cr", "text": "Caloric restriction and liver | \"Mus musculus\"[Organism] AND gse[ETYP] AND (liver OR hepatic OR hepatocyte) AND (\"caloric restriction\" OR \"calorie restriction\" OR \"calorie-restricted\" OR \"calorically restricted\")\nDietary restriction and liver | \"Mus musculus\"[Organism] AND gse[ETYP] AND (liver OR hepatic OR hepatocyte) AND (\"dietary restriction\" OR \"food restriction\" OR \"energy restriction\")", "before": "142", "after": "142", "note": "검색식 2개. 각각 109건과 38건, 공통 5건. 발표에서 짧게 시연하기 좋은 예입니다."}, {"key": "plastic", "label": "미세·나노플라스틱", "group": "plastic", "text": "microplastic mouse | ((microplastic* OR \"micro-plastic*\" OR \"micro plastic*\")) AND \"Mus musculus\"[Organism] AND gse[Entry Type]\nmicroplastic human | ((microplastic* OR \"micro-plastic*\" OR \"micro plastic*\")) AND \"Homo sapiens\"[Organism] AND gse[Entry Type]\nmicroplastic rat | ((microplastic* OR \"micro-plastic*\" OR \"micro plastic*\")) AND \"Rattus norvegicus\"[Organism] AND gse[Entry Type]\nnanoplastic mouse | ((nanoplastic* OR \"nano-plastic*\" OR \"nano plastic*\")) AND \"Mus musculus\"[Organism] AND gse[Entry Type]\nnanoplastic human | ((nanoplastic* OR \"nano-plastic*\" OR \"nano plastic*\")) AND \"Homo sapiens\"[Organism] AND gse[Entry Type]\nnanoplastic rat | ((nanoplastic* OR \"nano-plastic*\" OR \"nano plastic*\")) AND \"Rattus norvegicus\"[Organism] AND gse[Entry Type]\nPS particles mouse | ((polystyrene AND (microparticle* OR nanoparticle* OR microsphere* OR nanosphere* OR bead* OR particle* OR plastic*))) AND \"Mus musculus\"[Organism] AND gse[Entry Type]\nPS particles human | ((polystyrene AND (microparticle* OR nanoparticle* OR microsphere* OR nanosphere* OR bead* OR particle* OR plastic*))) AND \"Homo sapiens\"[Organism] AND gse[Entry Type]\nPS particles rat | ((polystyrene AND (microparticle* OR nanoparticle* OR microsphere* OR nanosphere* OR bead* OR particle* OR plastic*))) AND \"Rattus norvegicus\"[Organism] AND gse[Entry Type]\nPS-MPs/NPs mouse | ((\"PS-MP\" OR \"PS-MPs\" OR \"PS-NP\" OR \"PS-NPs\" OR \"PS-MPS\" OR \"PSNP*\" OR \"PSMP*\")) AND \"Mus musculus\"[Organism] AND gse[Entry Type]\nPS-MPs/NPs human | ((\"PS-MP\" OR \"PS-MPs\" OR \"PS-NP\" OR \"PS-NPs\" OR \"PS-MPS\" OR \"PSNP*\" OR \"PSMP*\")) AND \"Homo sapiens\"[Organism] AND gse[Entry Type]\nPS-MPs/NPs rat | ((\"PS-MP\" OR \"PS-MPs\" OR \"PS-NP\" OR \"PS-NPs\" OR \"PS-MPS\" OR \"PSNP*\" OR \"PSMP*\")) AND \"Rattus norvegicus\"[Organism] AND gse[Entry Type]\nPE/PET/PVC mouse | (((polyethylene OR \"polyethylene terephthalate\" OR PET OR PVC OR \"polyvinyl chloride\" OR polypropylene OR PLA OR PLGA) AND (microplastic* OR nanoplastic* OR particle* OR microparticle* OR nanoparticle* OR fragment*))) AND \"Mus musculus\"[Organism] AND gse[Entry Type]\nPE/PET/PVC human | (((polyethylene OR \"polyethylene terephthalate\" OR PET OR PVC OR \"polyvinyl chloride\" OR polypropylene OR PLA OR PLGA) AND (microplastic* OR nanoplastic* OR particle* OR microparticle* OR nanoparticle* OR fragment*))) AND \"Homo sapiens\"[Organism] AND gse[Entry Type]\nPE/PET/PVC rat | (((polyethylene OR \"polyethylene terephthalate\" OR PET OR PVC OR \"polyvinyl chloride\" OR polypropylene OR PLA OR PLGA) AND (microplastic* OR nanoplastic* OR particle* OR microparticle* OR nanoparticle* OR fragment*))) AND \"Rattus norvegicus\"[Organism] AND gse[Entry Type]\nmicroplastic any | ((microplastic* OR \"micro-plastic*\" OR \"micro plastic*\")) AND gse[Entry Type]\nnanoplastic any | ((nanoplastic* OR \"nano-plastic*\" OR \"nano plastic*\")) AND gse[Entry Type]\nPS particles any | ((polystyrene AND (microparticle* OR nanoparticle* OR microsphere* OR nanosphere* OR bead* OR particle* OR plastic*))) AND gse[Entry Type]\nPS-MPs/NPs any | ((\"PS-MP\" OR \"PS-MPs\" OR \"PS-NP\" OR \"PS-NPs\" OR \"PS-MPS\" OR \"PSNP*\" OR \"PSMP*\")) AND gse[Entry Type]\nPE/PET/PVC any | (((polyethylene OR \"polyethylene terephthalate\" OR PET OR PVC OR \"polyvinyl chloride\" OR polypropylene OR PLA OR PLGA) AND (microplastic* OR nanoplastic* OR particle* OR microparticle* OR nanoparticle* OR fragment*))) AND gse[Entry Type]", "before": "735", "after": "735", "note": "검색식 20개. 키워드에 걸린 전체 GEO Series 수입니다."}, {"key": "age", "label": "플라스틱·연령 보강", "group": "plastic", "text": "MNP x age terms | (microplastic* OR nanoplastic* OR polystyrene OR \"PS-MP*\" OR \"PS-NP*\" OR \"micro-nanoplastic*\") AND (aged OR aging OR ageing OR young OR old OR elderly OR senescen* OR \"age-matched\" OR lifespan) AND (\"Mus musculus\"[Organism] OR \"Homo sapiens\"[Organism] OR \"Rattus norvegicus\"[Organism]) AND gse[Entry Type]\nMNP x age terms any organism | (microplastic* OR nanoplastic* OR polystyrene OR \"PS-MP*\" OR \"PS-NP*\" OR \"micro-nanoplastic*\") AND (aged OR aging OR ageing OR young OR old OR elderly OR senescen* OR \"age-matched\" OR lifespan) AND gse[Entry Type]", "before": "77", "after": "77", "note": "검색식 2개. 세 종 지정 47건, 종 제한 없음 77건. 기존 표본 선별에서 실제 young/old 비교 확인은 0건입니다."}]</script>
+<script>
+"use strict";
+const presetData = JSON.parse(document.getElementById("preset-data").textContent);
+const $ = id => document.getElementById(id);
+const operators = ["AND", "OR", "NOT"];
+const descriptions = {
+  species: ["종", "GEO의 종 필드를 지정합니다. 따옴표 안에는 학명, [Organism]에는 검색 필드를 적어요."],
+  age: ["연령·노화", "노화 동의어와 연령 표현을 확장합니다. 실제 young/old 비교군은 표본 정보에서 확인해요."],
+  tissue: ["조직·세포", "조직명, 세부 부위, 세포 유형을 찾습니다. 근육명이나 간세포처럼 좁은 명칭도 확인해요."],
+  topic: ["노출·처치", "식이 처치 또는 입자 노출을 나타냅니다. 표현 변형, 약어, 재질과 실험 조건을 확인해요."],
+  scope: ["자료 범위", "gse[ETYP] 또는 gse[Entry Type]은 GEO Series 레코드를 검색합니다."],
+  other: ["검색 조건", "필드 검색, 키워드 또는 중첩 수식을 적을 수 있어요. 용어 여러 개를 OR로 묶을 수 있습니다."]
+};
+const termMeanings = new Map(Object.entries({
+  "homo sapiens":"사람", "mus musculus":"마우스", "rattus norvegicus":"랫드", "rattus rattus":"검은쥐",
+  "aging":"노화", "ageing":"노화의 영국식 철자", "aged":"고령", "young":"젊은 연령", "old":"고령",
+  "young and old":"젊은 군과 고령군", "sarcopenia":"근감소증", "senescen*":"세포 노화 관련 어형",
+  "skeletal muscle":"골격근", "smooth muscle":"평활근", "myofiber":"근섬유", "gastrocnemius":"비복근",
+  "soleus":"가자미근", "quadriceps":"대퇴사두근", "tibialis anterior":"전경골근", "diaphragm":"횡격막",
+  "cardiac":"심장 관련", "heart":"심장", "myocardium":"심근", "cardiomyocyte":"심근세포",
+  "liver":"간", "hepatic":"간 관련", "hepatocyte":"간세포",
+  "caloric restriction":"열량 제한", "calorie restriction":"열량 제한의 다른 표기", "dietary restriction":"식이 제한",
+  "energy restriction":"에너지 섭취 제한", "food restriction":"급식량 제한",
+  "calorie-restricted":"열량을 제한한", "calorically restricted":"열량을 제한한",
+  "microplastic*":"미세플라스틱 관련 어형", "nanoplastic*":"나노플라스틱 관련 어형",
+  "polystyrene":"폴리스타이렌(PS)", "polyethylene":"폴리에틸렌(PE)", "polypropylene":"폴리프로필렌(PP)",
+  "ps-mps":"폴리스타이렌 미세입자 약어", "ps-nps":"폴리스타이렌 나노입자 약어",
+  "gse[etyp]":"GEO 연구 시리즈", "gse[entry type]":"GEO 연구 시리즈"
+}));
+
+function meaningOf(term) {
+  return termMeanings.get(term.trim().replace(/\[Organism\]$/i, "").replace(/^"|"$/g, "").toLowerCase()) || "";
+}
+const guides = {
+  foxo: [
+    ["유전자명은 보강 검색으로", "GSE 제목·요약에 FOXO6가 없으면 유전자명 필수 검색에서 빠질 수 있어요. 종·노화·근육으로 먼저 찾고, 별도 검색식으로 유전자명도 확인하세요.", ["FOXO6", "Foxo6"], "other"],
+    ["부위명과 노화 표현", "골격근·심근·평활근을 나눠 보고, soleus 같은 세부 부위를 확인하세요. 연령이 월령 숫자만으로 적혀 있으면 young/old 키워드만으로 놓칠 수 있어요.", ["senescen*", "\"muscle aging\""], "age"]
+  ],
+  cr: [
+    ["열량 제한의 표현 변형", "caloric·calorie·dietary·energy restriction을 함께 검토하세요. CR 약어는 다른 뜻이 많아 제목과 관련 단어를 함께 검색하는 편이 좋아요.", ["\"calorie-restricted\"", "\"calorically restricted\""], "topic"],
+    ["처치와 연령 설계 확인", "간헐적 단식, 시간 제한 섭식, 운동 병행은 별도로 표시하세요. 연령대별 CR군과 대조군이 있는지는 GSM에서 확인하세요."],
+    ["간 연구의 조직 표현", "liver, hepatic, hepatocyte를 함께 확인하세요. 실제 조직과 분리 세포는 표본 설명에서 구분하세요.", ["liver", "hepatic", "hepatocyte"], "tissue"]
+  ],
+  plastic: [
+    ["입자 이름과 재질", "microplastic·nanoplastic 없이 polystyrene beads나 PS-MPs만 적힌 연구가 있어요. 반대로 particle·bead·PET 단독 검색은 비플라스틱 입자나 약물전달체도 잡을 수 있어요.", ["\"PS-MPs\"", "\"PS-NPs\"", "(polystyrene AND (bead* OR nanoparticle*))"], "topic"],
+    ["연령 키워드를 따로 비교", "연령이 표본 특성이나 논문에만 있으면 GSE 검색에서 빠질 수 있어요. 연령 없는 넓은 검색과 연령 보강 검색을 나란히 비교하세요.", ["aged", "aging", "ageing", "young", "old", "senescen*"], "age"]
+  ],
+  custom: [
+    ["넓게 찾고 한 조건씩 좁히기", "같은 개념의 철자·동의어는 OR, 동시에 충족할 종·조직·처치는 AND로 연결해요. NOT은 관련 연구도 제거할 수 있으니 적용 전후 건수를 비교하세요."],
+    ["용어와 필드 확인", "여러 단어로 된 구는 따옴표로 묶을 수 있어요. 별표는 어형을 넓힙니다. GEO가 구나 필드를 어떻게 해석했는지 수집 기록에서 확인하세요.", ["gse[ETYP]"], "scope"]
+  ]
+};
+
+function node(tag, text, attrs = {}) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  return element;
+}
+
+function button(label, action, classes = "small", title = label) {
+  const element = node("button", label, {type: "button", class: classes, "aria-label": title});
+  element.addEventListener("click", action);
+  return element;
+}
+
+function splitAtOperators(text, allowed) {
+  let parentheses = 0, brackets = 0, quoted = false, start = 0;
+  const parts = [], joins = [];
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"' && text[i - 1] !== "\\") quoted = !quoted;
+    if (quoted) continue;
+    if (char === "[") brackets++;
+    if (char === "]") brackets--;
+    if (brackets < 0) throw new Error("대괄호의 여닫는 위치를 확인하세요.");
+    if (brackets) continue;
+    if (char === "(") parentheses++;
+    if (char === ")") parentheses--;
+    if (parentheses < 0) throw new Error("괄호의 여닫는 위치를 확인하세요.");
+    if (parentheses || (i > 0 && !/[\s)]/.test(text[i - 1]))) continue;
+    const operator = allowed.find(value => text.startsWith(value, i));
+    if (!operator) continue;
+    const next = text[i + operator.length];
+    if (next !== undefined && !/[\s(]/.test(next)) continue;
+    parts.push(text.slice(start, i).trim());
+    joins.push(operator);
+    i += operator.length - 1;
+    start = i + 1;
+  }
+  if (parentheses || brackets || quoted) throw new Error("닫히지 않은 괄호, 대괄호 또는 따옴표가 있어요.");
+  parts.push(text.slice(start).trim());
+  if (parts.some(part => !part)) throw new Error("AND·OR·NOT 앞뒤의 조건을 채워주세요.");
+  return {parts, joins};
+}
+
+function blockFrom(text, join) {
+  let terms = [text], grouped = false;
+  if (text.startsWith("(") && text.endsWith(")")) {
+    const inner = text.slice(1, -1);
+    let expression;
+    try { expression = splitAtOperators(inner, operators); }
+    catch { expression = undefined; }
+    if (expression?.joins.length && expression.joins.every(value => value === "OR")) {
+      terms = expression.parts;
+      grouped = true;
+    }
+  }
+  return {join, terms, grouped, original: text, kind: ""};
+}
+
+function parseLines(input) {
+  return input.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#")).map((line, index) => {
+    try {
+      const bar = line.indexOf("|");
+      const hasLabel = bar > 0 && bar < 60 && !/[\[\]()"]/.test(line.slice(0, bar));
+      const label = hasLabel ? line.slice(0, bar).trim() : "검색식 " + (index + 1);
+      const raw = (hasLabel ? line.slice(bar + 1) : line).trim();
+      const {parts, joins} = splitAtOperators(raw, operators);
+      return {label, raw, blocks: parts.map((part, i) => blockFrom(part, joins[i - 1] || "AND"))};
+    } catch (error) { throw new Error((index + 1) + "번째 검색식 · " + error.message); }
+  });
+}
+
+function blockText(block) {
+  if (block.original !== null) return block.original;
+  const terms = block.terms.map(term => term.trim()).filter(Boolean);
+  if (!terms.length) return "";
+  return (terms.length > 1 || block.grouped) ? "(" + terms.join(" OR ") + ")" : terms[0];
+}
+
+function queryText(query) {
+  if (query.raw !== null) return query.raw;
+  return query.blocks.map(block => [block.join, blockText(block)]).filter(([, term]) => term)
+    .map(([join, term], i) => i ? join + " " + term : term).join(" ");
+}
+
+function named(query) {
+  const text = queryText(query);
+  if (!text) return "";
+  const label = query.label.trim().replace(/[|\[\]()"]/g, " ").trim();
+  return label ? label + " | " + text : text;
+}
+
+function kindOf(block) {
+  if (block.kind) return block.kind;
+  const text = blockText(block).toLowerCase();
+  if (/^gse\s*\[(etyp|entry type)\]$/.test(text)) return "scope";
+  if (/\[organism\]/.test(text)) return "species";
+  if (/\b(aging|ageing|sarcopenia|young|old|senescen|aged|lifespan)/.test(text)) return "age";
+  if (/restrict|plastic|polystyrene|particle|ps-mp|ps-np|polyethyl|feeding/.test(text)) return "topic";
+  if (/muscle|myofi|gastrocnemius|cardiac|heart|ventric|myocard|arter|vascular|tissue|aorta|liver|hepat/.test(text)) return "tissue";
+  return "other";
+}
+
+const drafts = new Map();
+const custom = {key: "custom", label: "내 검색식", group: "custom"};
+const sourceSets = [...presetData, custom];
+let active = "foxo", selected = 0, dirtyInput = false;
+const source = () => sourceSets.find(item => item.key === active);
+const currentSet = () => drafts.get(active);
+const currentQuery = () => currentSet()[selected];
+
+function blankQuery() {
+  return {label: "새 검색식", raw: null, blocks: [{join: "AND", original: null, grouped: false, terms: [""], kind: ""}]};
+}
+
+function message(text) { $("status").textContent = text; }
+function check() {
+  try {
+    let mixed = false;
+    for (const query of currentSet()) {
+      if (query.blocks.some(block => block.original === null && block.terms.some(term => !term.trim()))) {
+        throw new Error("빈 키워드 입력칸은 출력에서 제외됩니다. 입력하거나 삭제하세요.");
+      }
+      if (queryText(query)) {
+        const {joins} = splitAtOperators(queryText(query), operators);
+        mixed ||= joins.includes("OR") && joins.some(join => join !== "OR");
+      }
+    }
+    $("syntax").textContent = mixed ? "같은 층에 OR와 AND 또는 NOT이 함께 있어요. 검색 범위를 의도한 대로 제한하려면 괄호를 확인하세요." : "";
+  } catch (error) { $("syntax").textContent = error.message; }
+}
+
+function updateOutput() {
+  if (!dirtyInput) $("search-text").value = currentSet().map(named).filter(Boolean).join("\n");
+  check();
+}
+
+function changed(block) {
+  currentQuery().raw = null;
+  if (block) block.original = null;
+  updateOutput();
+  renderResults();
+}
+
+function openSet(key) {
+  if (dirtyInput && !window.confirm("오른쪽 입력에 아직 블록으로 불러오지 않은 검색식이 있어요. 다른 묶음을 열까요?")) return;
+  active = key;
+  selected = 0;
+  dirtyInput = false;
+  if (!drafts.has(key)) drafts.set(key, source().text ? parseLines(source().text) : [blankQuery()]);
+  message("");
+  render();
+}
+
+function renderTabs() {
+  $("presets").replaceChildren(...sourceSets.map(item => {
+    const element = button(item.label, () => openSet(item.key), "");
+    element.setAttribute("aria-pressed", item.key === active);
+    return element;
+  }));
+}
+
+function renderChooser() {
+  $("query-select").replaceChildren(...currentSet().map((query, i) =>
+    node("option", query.label || "이름 없는 검색식", {value: i})));
+  $("query-select").value = selected;
+  $("query-name").value = currentQuery().label;
+}
+
+function addTerm(block, term = "") {
+  block.terms.push(term);
+  changed(block);
+  renderBlocks();
+  const index = currentQuery().blocks.indexOf(block);
+  $("blocks").querySelectorAll(".block")[index].querySelectorAll("input")[block.terms.length - 1].focus();
+}
+
+function renderBlock(block, index) {
+  const kind = kindOf(block);
+  const [title, description] = descriptions[kind];
+  const section = node("section", undefined, {class: "block", "data-kind": kind});
+  const head = node("div", undefined, {class: "bar"});
+  head.append(node("strong", title + " 블록"), button("블록 삭제", () => {
+    currentQuery().blocks.splice(index, 1);
+    changed();
+    renderBlocks();
+  }, "small danger", title + " 블록 삭제"));
+  const terms = node("div", undefined, {class: "terms"});
+  block.terms.forEach((term, termIndex) => {
+    const field = node("div", undefined, {class: "term-wrap"});
+    const row = node("div", undefined, {class: "term"});
+    const input = node("input", undefined, {value: term, placeholder: "GEO 검색어 입력", "aria-label": title + " 키워드 " + (termIndex + 1), spellcheck: "false"});
+    const hint = node("span", meaningOf(term), {class: "term-hint"});
+    input.addEventListener("input", () => {
+      block.terms[termIndex] = input.value;
+      hint.textContent = meaningOf(input.value);
+      changed(block);
+    });
+    if (termIndex) row.append(node("span", "OR", {class: "or"}));
+    row.append(input, button("×", () => {
+      block.terms.splice(termIndex, 1);
+      if (!block.terms.length) block.terms.push("");
+      changed(block);
+      renderBlocks();
+    }, "small danger", title + " 키워드 " + (termIndex + 1) + " 삭제"));
+    field.append(row, hint);
+    terms.append(field);
+  });
+  const actions = node("div", undefined, {class: "actions"});
+  actions.append(button("OR 키워드 추가", () => addTerm(block)));
+  section.append(head, node("p", description, {class: "sub"}), terms, actions);
+  return section;
+}
+
+function renderBlocks() {
+  const target = $("blocks");
+  target.replaceChildren();
+  if (!currentQuery().blocks.length) target.append(node("p", "블록을 추가해 검색 조건을 입력하세요.", {class: "empty"}));
+  currentQuery().blocks.forEach((block, i) => {
+    if (i) {
+      const row = node("label", undefined, {class: "join"});
+      const select = node("select", undefined, {"aria-label": "블록 " + i + "와 " + (i + 1) + " 사이의 연결"});
+      operators.forEach(op => select.append(node("option", op, {value: op})));
+      select.value = block.join;
+      const meaning = node("span", {AND:"두 조건 모두", OR:"조건 중 하나 이상", NOT:"뒤 조건 제외"}[block.join]);
+      select.addEventListener("change", () => {
+        block.join = select.value;
+        changed();
+        meaning.textContent = {AND:"두 조건 모두", OR:"조건 중 하나 이상", NOT:"뒤 조건 제외"}[block.join];
+      });
+      row.append(select, meaning);
+      target.append(row);
+    }
+    target.append(renderBlock(block, i));
+  });
+}
+
+function renderResults() {
+  const panel = $("results");
+  panel.replaceChildren();
+  if (!source().before) return;
+  const figures = node("div", undefined, {class: "result"});
+  for (const [value, label] of [[source().before, "기존 고유 GSE"], [source().after, "12/4 배포본 재실행"]]) {
+    const item = node("div", undefined, {class: "metric"});
+    item.append(node("b", value), node("span", label));
+    figures.append(item);
+  }
+  panel.append(figures, node("p", source().note, {class: "sub"}));
+  const lines = currentSet().map(named).filter(Boolean).join("\n");
+  if (lines !== source().text.trim()) panel.append(node("p", "위 건수는 원래 검색식 묶음의 기록입니다. 편집한 식은 GEO에서 다시 실행해 확인하세요.", {class: "sub"}));
+}
+
+function appendSuggestion(terms, kind) {
+  const query = currentQuery();
+  const existing = query.blocks.find(block => kindOf(block) === kind);
+  if (existing) {
+    const additions = terms.filter(term => !existing.terms.includes(term));
+    if (!additions.length) { message("이 키워드는 이미 들어 있어요."); return; }
+    existing.terms = existing.terms.filter(term => term.trim()).concat(additions);
+    changed(existing);
+    message("선택 검색식의 블록 안에 OR 키워드를 추가했어요.");
+  } else {
+    query.blocks.push({join: "AND", terms: [...terms], grouped: false, original: null, kind});
+    changed();
+    message("선택 검색식에 새 AND 블록을 추가했어요. 검색 범위가 달라집니다.");
+  }
+  renderBlocks();
+}
+
+function renderTips() {
+  const panel = $("tips");
+  panel.replaceChildren();
+  const topic = source().group;
+  const items = topic === "custom" ? guides.custom : [...guides[topic], guides.custom[0]];
+  for (const [title, description, terms, kind] of items) {
+    const article = node("article");
+    article.append(node("h3", title), node("p", description));
+    if (terms) {
+      const add = () => appendSuggestion(terms, kind);
+      if (topic === "foxo" && kind === "other") {
+        article.append(button("선택 식을 복제해 유전자명 추가", () => {
+          duplicateQuery(false);
+          add();
+        }));
+      } else if (topic === "plastic" && kind === "age") {
+        article.append(button("선택 식을 복제해 연령 표현 추가", () => {
+          duplicateQuery(false);
+          add();
+        }));
+      } else article.append(button("이 키워드 추가 · " + terms.join(" / "), add));
+    }
+    panel.append(article);
+  }
+}
+
+function render() { renderTabs(); renderChooser(); renderBlocks(); updateOutput(); renderResults(); renderTips(); }
+
+function selectNew(query) {
+  currentSet().push(query);
+  selected = currentSet().length - 1;
+  render();
+  $("query-name").focus();
+}
+
+function duplicateQuery(focus = true) {
+  const duplicate = structuredClone(currentQuery());
+  duplicate.label = duplicate.label.slice(0, 52) + " 복제";
+  selectNew(duplicate);
+  if (!focus) message("");
+}
+
+async function copy(text) {
+  if (!text.trim()) { message("복사할 검색식이 없어요."); return; }
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const helper = node("textarea");
+    helper.value = text;
+    helper.style.cssText = "position:fixed;left:-9999px";
+    document.body.append(helper);
+    helper.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); }
+    catch { ok = false; }
+    finally { helper.remove(); }
+    if (!ok) {
+      $("search-text").focus();
+      $("search-text").select();
+      message("검색식 칸을 선택했어요. Ctrl+C로 복사하세요.");
+      return;
+    }
+  }
+  message("복사했어요. 공개 GEO 검색 사이트에 붙여넣으세요.");
+}
+
+$("query-select").addEventListener("change", event => {
+  selected = Number(event.target.value);
+  renderChooser();
+  renderBlocks();
+  message("");
+});
+$("query-name").addEventListener("input", event => {
+  currentQuery().label = event.target.value;
+  $("query-select").options[selected].textContent = event.target.value || "이름 없는 검색식";
+  updateOutput();
+  renderResults();
+});
+$("add-query").addEventListener("click", () => selectNew(blankQuery()));
+$("duplicate").addEventListener("click", () => duplicateQuery());
+$("remove-query").addEventListener("click", () => {
+  currentSet().splice(selected, 1);
+  if (!currentSet().length) currentSet().push(blankQuery());
+  selected = Math.min(selected, currentSet().length - 1);
+  render();
+});
+$("add-block").addEventListener("click", () => {
+  currentQuery().blocks.push({join:"AND", terms:[""], grouped:false, original:null, kind:""});
+  changed();
+  renderBlocks();
+  $("blocks").lastElementChild.querySelector("input").focus();
+});
+$("search-text").addEventListener("input", () => {
+  dirtyInput = true;
+  $("syntax").textContent = "";
+  message("입력한 검색식을 펼치려면 ‘블록으로 불러오기’를 누르세요.");
+});
+$("import").addEventListener("click", () => {
+  try {
+    const queries = parseLines($("search-text").value);
+    if (!queries.length) throw new Error("불러올 검색식을 한 줄 이상 입력하세요.");
+    drafts.set("custom", queries);
+    dirtyInput = false;
+    openSet("custom");
+    message("검색식 " + queries.length + "개를 블록으로 불러왔어요.");
+  } catch (error) { $("syntax").textContent = error.message; }
+});
+$("copy-all").addEventListener("click", () => copy($("search-text").value));
+$("copy-one").addEventListener("click", () => copy(named(currentQuery())));
+openSet("foxo");
+</script>
+</body>
+</html>

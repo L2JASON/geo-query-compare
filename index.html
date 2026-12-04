@@ -26,6 +26,8 @@ a{color:var(--accent)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
 .mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px}
 .top a{font-size:14px;font-weight:700;text-decoration:none}
+.top .frame{flex-wrap:wrap;gap:8px 16px;padding-block:8px}
+.top .top-links{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 .intro{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:34px 0 20px;flex-wrap:wrap}
 h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.15}
 .intro p{color:var(--muted);margin-top:8px}
@@ -209,7 +211,10 @@ tr.g-excl{opacity:.55}
 <body>
 <header class="top"><div class="frame">
   <div class="brand"><span class="mark">GEO</span>검색식 비교</div>
-  <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank" rel="noopener">NCBI GEO ↗</a>
+  <nav class="top-links" aria-label="GEO 도구">
+    <a href="./query-builder.html">검색식 조립기</a>
+    <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank" rel="noopener">NCBI GEO ↗</a>
+  </nav>
 </div></header>
 
 <main class="frame">
